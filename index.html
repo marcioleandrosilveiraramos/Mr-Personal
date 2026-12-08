@@ -34,7 +34,7 @@ função assíncrona enter(){
 }
 async function exit(){await sb.auth.signOut();currentUser=null;profile=null;$('app').style.display='none';$('login').style.display='grid';$('pass').value='';}
 função assíncrona refreshData(){
-  const own=role==='admin'?'*':`*`;
+  const own=workouts.map?'*':`*`;
   const [st,wo,pa,at]=await Promise.all([
     role==='admin'?sb.from('profiles').select('*').eq('role','aluno'):sb.from('profiles').select('*').eq('id',currentUser.id),
     role==='admin'?sb.from('workouts').select('*, workout_exercises(*)').order('created_at',{ascending:false}):sb.from('workouts').select('*, workout_exercises(*)').eq('student_id',currentUser.id).order('created_at',{ascending:false}),
@@ -64,7 +64,7 @@ função assíncrona mostrar(p){
   <button type="submit">Criar conta do aluno</button></form></div>
   <div class="box"><h3>Alunos cadastrados (${students.length})</h3><table class="table"><tr><th>Nome</th><th>E-mail/ID</th><th>Perfil</th></tr>${students.map(x=>`<tr><td>${esc(x.name||'—')}</td><td>${esc(x.id)}</td><td>${esc(x.role)}</td></tr>`).join('')}</table></div>`;
  }else if(role==='admin'&&p==='Treinos'){
-  $('content').innerHTML=`<div class="box"><h3>Fichas de treino <button onclick="addWorkout()" style="float:right">+ Criar ficha</button></h3><p class="muted">Crie uma ficha e vários exercícios, um por vez.</p>${workouts.map(x=>`<div class="box" style="margin-top:12px"><b>${esc(x.title)}</b><div class="muted">Aluno: ${esc(students.find(s=>s.id===x.student_id)?.name||x.student_id)} · ${(x.workout_exercises||[]).length} exercícios</div><p>${esc(x.description||'')}</p>${(x.workout_exercises||[]).map((e,i)=>`<div class="student-exercise">${(e.image_url||exerciseImage(e.name))?`<img src="${e.image_url||exerciseImage(e.name)}" alt="${esc(e.name)}">`:''}<div class="ex-text"><b>${i+1}. ${esc(e.name)}</b><div class="muted">${esc(e.sets||'—')} séries × ${esc(e.repetitions||'—')} repetições</div></div></div>`).join('')||'<p class="muted">Nenhum exercício adicionado.</p>'}</div>`).join('')||'<p>Nenhuma ficha cadastrada.</p>'}</div>`;
+  $('content').innerHTML=`<div class="box"><h3>Fichas de treino <button onclick="addWorkout()" style="float:right">+ Criar ficha</button></h3><p class="muted">Crie uma ficha e vários exercícios, um por vez.</p>${workouts.map(x=>`<div class="box" style="margin-top:12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>${esc(x.title)}</b><button onclick="deleteWorkout('${x.id}')" style="background:#b42318">Excluir</button></div><div class="muted">Aluno: ${esc(students.find(s=>s.id===x.student_id)?.name||x.student_id)} · ${(x.workout_exercises||[]).length} exercícios</div><p>${esc(x.description||'')}</p>${(x.workout_exercises||[]).map((e,i)=>`<div class="student-exercise">${(e.image_url||exerciseImage(e.name))?`<img src="${e.image_url||exerciseImage(e.name)}" alt="${esc(e.name)}">`:''}<div class="ex-text"><b>${i+1}. ${esc(e.name)}</b><div class="muted">${esc(e.sets||'—')} séries × ${esc(e.repetitions||'—')} repetições</div></div></div>`).join('')||'<p class="muted">Nenhum exercício adicionado.</p>'}</div>`).join('')||'<p>Nenhuma ficha cadastrada.</p>'}</div>`;
  }else if(role==='admin'&&p==='Financeiro'){
   $('content').innerHTML=`<div class="box"><h3>Registrar pagamento manualmente</h3><p class="muted">Somente o administrador pode registrar e alterar pagamentos. O aluno apenas consulta os próprios registros.</p>
   <form id="paymentForm" onsubmit="createPayment(event)"><div class="formgrid">
@@ -176,7 +176,7 @@ função assíncrona adicionarTreino(){
  $('draftStudent').innerHTML=students.map(s=>`<option value="${esc(s.id)}">${esc(s.name||s.id)}</option>`).join('');
  $('draftTitle').value='';$('draftDescription').value='';$('exerciseSets').value='3';$('exerciseReps').value='10 a 12';$('customExercise').value='';$('exerciseImageFile').value='';filterExerciseOptions();renderDraftExercises();$('workoutModal').classList.add('open');
 }
-função assíncrona salvarRascunhoDoTreino(ev){
+Fichas de treino(ev){
  ev.preventDefault();if(role!=='admin'){message('Apenas o administrador pode criar treinos.');return;}
  if(!draftExercises.length){message('Adicione pelo menos um exercício à ficha.');return;}
  const student=students.find(s=>s.id===$('draftStudent').value);if(!student){message('Selecione um aluno.');return;}
@@ -185,6 +185,39 @@ função assíncrona salvarRascunhoDoTreino(ev){
   for(const ex of draftExercises){const {error:ee}=await sb.from('workout_exercises').insert({workout_id:workout.id,name:ex.name,sets:ex.sets,repetitions:ex.repetitions,image_url:ex.image_url});if(ee)throw ee;}
   closeWorkoutModal();message(`Ficha salva para ${student.name||'o aluno'} com ${draftExercises.length} exercício(s).`);await show('Treinos');
  }catch(e){message('Não foi possível salvar a ficha: '+e.message);}
+}
+  exercícios_de_treino(ev){
+ ev.preventDefault();if(role!=='admin'){message('Apenas o administrador pode criar treinos.');return;}
+ if(!draftExercises.length){message('Adicione pelo menos um exercício à ficha.');return;}
+ const student=students.find(s=>s.id===$('draftStudent').value);if(!student){message('Selecione um aluno.');return;}
+ tentar{
+  const {data:workout,error}=await sb.from('workouts').insert({student_id:student.id,title:$('draftTitle').value.trim(),description:$('draftDescription').value.trim()}).select().single();if(error)throw error;
+  for(const ex of draftExercises){const {error:ee}=await sb.from('workout_exercises').insert({workout_id:workout.id,name:ex.name,sets:ex.sets,repetitions:ex.repetitions,image_url:ex.image_url});if(ee)throw ee;}
+  closeWorkoutModal();message(`Ficha salva para ${student.name||'o aluno'} com ${draftExercises.length} exercício(s).`);await show('Treinos');
+ }catch(e){message('Não foi possível salvar a ficha: '+e.message);}
+}
+} else if(workouts.map&&p==='Treinos'){(ev){
+ ev.preventDefault();if(role!=='admin'){message('Apenas o administrador pode criar treinos.');return;}
+ if(!draftExercises.length){message('Adicione pelo menos um exercício à ficha.');return;}
+ const student=students.find(s=>s.id===$('draftStudent').value);if(!student){message('Selecione um aluno.');return;}
+ tentar{
+  const {data:workout,error}=await sb.from('workouts').insert({student_id:student.id,title:$('draftTitle').value.trim(),description:$('draftDescription').value.trim()}).select().single();if(error)throw error;
+  for(const ex of draftExercises){const {error:ee}=await sb.from('workout_exercises').insert({workout_id:workout.id,name:ex.name,sets:ex.sets,repetitions:ex.repetitions,image_url:ex.image_url});if(ee)throw ee;}
+  closeWorkoutModal();message(`Ficha salva para ${student.name||'o aluno'} com ${draftExercises.length} exercício(s).`);await show('Treinos');
+ }catch(e){message('Não foi possível salvar a ficha: '+e.message);}
+}
+
+função assíncrona deleteWorkout(id){
+ if(role!=='admin'){message('Apenas o administrador pode excluir treinos.');return;}
+ if(!confirm('Tem certeza que deseja excluir esta ficha de treino?'))return;
+ tentar{
+  const {error}=await sb.from('workouts').delete().eq('id',id);
+  if(error)throw error;
+  message('Ficha de treino com sucesso.');
+  aguardar show('Treinos');
+ }catch(e){
+  message('Não foi possível excluir a ficha: '+e.message);
+ }
 }
 
 função assíncrona salvarPresença(ev){
