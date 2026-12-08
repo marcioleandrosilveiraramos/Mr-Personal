@@ -1,0 +1,25 @@
+MR-PERSONAL — PACOTE PWA PARA WINDOWS E ANDROID
+
+Este pacote usa como base a versão sem avaliações, com treinos, cadastro de alunos, pagamentos e frequência. Foram adicionados manifest, ícones e service worker para permitir instalação como aplicativo (PWA).
+
+IMPORTANTE: esta versão ainda NÃO inclui Agenda Semanal, gestão completa de planos/vencimentos, avisos automáticos nem push notifications. Também não é uma validação final de segurança. Faça os testes com contas fictícias antes de usar dados reais.
+
+PUBLICAÇÃO
+1. Faça backup do site atualmente publicado.
+2. Extraia todos os arquivos deste ZIP mantendo-os juntos na mesma pasta.
+3. Publique o conteúdo da pasta no mesmo projeto Cloudflare Pages/Workers que hospeda o Mr-personal. Não publique apenas o index.html: o manifest, os ícones e sw.js também são necessários.
+4. Acesse pelo endereço HTTPS do site e faça login.
+
+INSTALAR NO WINDOWS
+- Abra o endereço publicado no Google Chrome ou Microsoft Edge.
+- Use o ícone Instalar na barra de endereço, ou Menu > Instalar Mr-personal.
+
+INSTALAR NO ANDROID
+- Abra o endereço publicado no Chrome.
+- Menu ⋮ > Instalar app (ou Adicionar à tela inicial).
+
+OBSERVAÇÕES
+- O aplicativo precisa de internet para autenticação e sincronização com Supabase. O cache PWA não transforma os dados em modo offline.
+- Push notifications em segundo plano não estão configuradas neste pacote.
+- Mantenha as políticas RLS do Supabase ativas. Nunca coloque service_role ou outras chaves secretas no HTML.
+- Faça testes com duas contas fictícias de alunos para confirmar que cada uma só vê seus próprios dados, incluindo treinos, pagamentos e frequência.

@@ -1,0 +1,15 @@
+{
+  "name": "Mr-personal",
+  "short_name": "Mr-personal",
+  "description": "Gestão de treinos e acompanhamento de alunos",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f1",
+  "theme_color": "#263d25",
+  "icons": [
+    {"src":"./icon-192.svg","sizes":"192x192","type":"image/svg+xml","purpose":"any maskable"},
+    {"src":"./icon-512.svg","sizes":"512x512","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
