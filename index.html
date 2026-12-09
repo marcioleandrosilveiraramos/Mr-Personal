@@ -41,7 +41,7 @@ async function updateData(){
     role==='admin'?sb.from('payments').select('*').order('created_at',{ascending:false}):sb.from('payments').select('*').eq('student_id',currentUser.id).order('created_at',{ascending:false}),
     role==='admin'?sb.from('attendance').select('*').order('attendance_date',{ascending:false}):sb.from('attendance').select('*').eq('student_id',currentUser.id).order('attendance_date',{ascending:false})
   ]);
-  para(const r de [st,wo,pa,at]) se(r.erro) lance r.erro;
+  for(const r of [st,wo,pa,at]) if(r.error) throw r.error;
   alunos=st.data; treinos=wo.data; pagamentos=pa.dados; frequência=at.data;
 }
 function renderNav(){let a=role==='admin'?['Início','Alunos','Treinos','Financeiro','Frequência']:['Início','Meu treino','Pagamentos','Frequência'];$('nav').innerHTML=a.map((x,i)=>`<button class="${x===page?'active':''}" onclick="show('${x}')">${(role==='admin'?['⌂','♙','▤','R$','✓']:['⌂','▤','R$','✓'])[i]} ${x}</button>`).join('');}
