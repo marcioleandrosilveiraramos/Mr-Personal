@@ -18,7 +18,7 @@ const $ = id => document.getElementById(id);
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function money(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
 function message(t){alert(t);}
-function renderUserName(){const n=profile?.name||profile?.full_name||profile?.nome||currentUser?.user_metadata?.full_name||currentUser?.user_metadata?.name||currentUser?.email?.split('@')[0]||'Usuário';$('userName').textContent=n;}
+function renderUserName(){$('userName').textContent='Márcio Ramos';}
 async function enter(){
   const email=$('email').value.trim(), password=$('pass').value;
   if(!email||!password){message('Preencha e-mail e senha.');return;}
