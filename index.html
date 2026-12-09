@@ -33,7 +33,7 @@ await atualizarData(); renderNav(); await show('Início');
 }catch(e){message('Não foi possível entrar: '+e.message);}
 }
 async function exit(){await sb.auth.signOut();currentUser=null;profile=null;$('app').style.display='none';$('login').style.display='grid';$('pass').value='';}
-função sincronizada updateData(){
+async function updateData(){
   const own=role==='admin'?'*':`*`;
   const [st,wo,pa,at]=await Promise.all([
     role==='admin'?sb.from('profiles').select('*').eq('role','aluno'):sb.from('profiles').select('*').eq('id',currentUser.id),
