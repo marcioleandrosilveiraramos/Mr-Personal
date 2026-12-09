@@ -22,15 +22,15 @@ função assíncrona enter(){
   const email=$('email').value.trim(), password=$('pass').value;
   if(!email||!password){message('Preencha e-mail e senha.');return;}
   tentar{
-    const {data,error}=await sb.auth.signInWithPassword({email,password});
-    se(erro) sai erro;
-    usuárioAtual=dados.usuário;
-    const {data:p,error:pe}=await sb.from('profiles').select('*').eq('id',currentUser.id).single();
-    se(pe) jogou pe;
-    perfil=p; função=p.função;
-    $('login').style.display='none'; $('app').style.display='block';
-    aguarde atualizaçãoData(); renderNav(); aguarda show('Início');
-  }catch(e){message('Não foi possível entrar: '+e.message);}
+  const {data,error}=await sb.auth.signInWithPassword({email,password});
+if(error) throw error;
+currentUser=data.user;
+const {data:p,error:pe}=await sb.from('profiles').select('*').eq('id',currentUser.id).single();
+if(pe) throw pe;
+profile=p; role=p.role;
+$('login').style.display='none'; $('app').style.display='block';
+await atualizarData(); renderNav(); await show('Início');
+}catch(e){message('Não foi possível entrar: '+e.message);}
 }
 async function exit(){await sb.auth.signOut();currentUser=null;profile=null;$('app').style.display='none';$('login').style.display='grid';$('pass').value='';}
 função sincronizada updateData(){
