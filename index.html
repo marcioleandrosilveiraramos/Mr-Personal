@@ -69,7 +69,7 @@ async function show(p){
   <label>Data de nascimento</label><input name="birth_date" type="date">
   <label>Plano contratado</label><input name="plan" placeholder="Ex.: Mensal, trimestral, anual">
   <button type="submit">Criar conta do aluno</button></form></div>
-  <div class="box"><h3>Alunos cadastrados (${students.length})</h3><table class="table"><tr><th>Nome</th><th>E-mail/ID</th><th>Perfil</th><th>Ação</th></tr>${students.map(x=>`<tr><td>${esc(x.name||'—')}</td><td>${esc(x.id)}</td><td>${esc(x.role)}</td><td><button class="alt" type="button" onclick="deleteStudent('${esc(x.id)}','${esc(x.name||'aluno')}')">Excluir aluno</button></td></tr>`).join('')}</table></div>`;
+  <div class="box"><h3>Alunos cadastrados (${students.length})</h3><table class="table"><tr><th>Nome</th><th>E-mail/ID</th><th>Perfil</th><th>Ação</th></tr>${students.map(x=>`<tr><td>${esc(x.name||'—')}</td><td>${esc(x.id)}</td><td>${esc(x.role)}</td><td><button class="alt" type="button" onclick="changeUserPassword('${esc(x.id)}','${esc(x.name||'aluno')}')">Alterar senha</button> <button class="alt" type="button" onclick="deleteStudent('${esc(x.id)}','${esc(x.name||'aluno')}')">Excluir aluno</button></td></tr>`).join('')}</table></div>`;
  }else if(role==='admin'&&p==='Treinos'){
   $('content').innerHTML=`<div class="box"><h3>Fichas de treino <button onclick="addWorkout()" style="float:right">+ Criar ficha</button></h3><p class="muted">Crie uma ficha e adicione vários exercícios, um por vez.</p>${workouts.map(x=>`<div class="box" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${esc(x.title)}</b><button class="alt" type="button" onclick="deleteWorkout('${esc(x.id)}','${esc(x.title)}')">Excluir ficha</button></div><div class="muted">Aluno: ${esc(students.find(s=>s.id===x.student_id)?.name||x.student_id)} · ${(x.workout_exercises||[]).length} exercícios</div><p>${esc(x.description||'')}</p>${(x.workout_exercises||[]).map((e,i)=>`<div class="student-exercise">${(e.image_url||exerciseImage(e.name))?`<img src="${e.image_url||exerciseImage(e.name)}" alt="${esc(e.name)}">`:''}<div class="ex-text"><b>${i+1}. ${esc(e.name)}</b><div class="muted">${esc(e.sets||'—')} séries × ${esc(e.repetitions||'—')} repetições</div></div><button class="alt" type="button" onclick="deleteExercise('${esc(e.id)}')">Excluir</button></div>`).join('')||'<p class="muted">Nenhum exercício adicionado.</p>'}</div>`).join('')||'<p>Nenhuma ficha cadastrada.</p>'}</div>`;
  }else if(role==='admin'&&p==='Financeiro'){
@@ -277,6 +277,23 @@ async function deleteStudent(id,name){
  }catch(e){message('Não foi possível excluir o aluno: '+(e.message||'Erro desconhecido')+'. Verifique se a função admin-delete-student foi publicada no Supabase.');}
 }
 
+async function changeUserPassword(id,name){
+ if(role!=='admin'){message('Apenas o administrador pode alterar senhas.');return;}
+ const password=prompt('Digite a nova senha para '+name+' (mínimo de 8 caracteres):');
+ if(password===null)return;
+ if(password.length<8){message('A senha precisa ter pelo menos 8 caracteres.');return;}
+ const confirmation=prompt('Digite novamente a nova senha para confirmar:');
+ if(confirmation===null)return;
+ if(password!==confirmation){message('As senhas não coincidem. Nenhuma alteração foi feita.');return;}
+ if(!confirm('Confirmar a alteração da senha de '+name+'?'))return;
+ try{
+  const {data,error}=await sb.functions.invoke('admin-update-user-password',{body:{user_id:id,password}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error);
+  message('Senha alterada com sucesso para '+name+'.');
+ }catch(e){message('Não foi possível alterar a senha: '+(e.message||'Erro desconhecido')+'.');}
+}
+
 async function createStudent(ev){
  ev.preventDefault();
  const form=ev.target, fd=new FormData(form);
@@ -291,7 +308,7 @@ async function createStudent(ev){
  }catch(e){message('Não foi possível cadastrar o aluno: '+(e.message||'Erro desconhecido')+'. Confira se a função admin-create-student já foi publicada no Supabase.');}
 }
 
-window.enter=enter;window.exit=exit;window.show=show;window.saveAttendance=saveAttendance;window.addWorkout=addWorkout;window.filterExerciseOptions=filterExerciseOptions;window.previewExercise=previewExercise;window.previewUploadedExerciseImage=previewUploadedExerciseImage;window.addExerciseToDraft=addExerciseToDraft;window.removeDraftExercise=removeDraftExercise;window.closeWorkoutModal=closeWorkoutModal;window.saveWorkoutDraft=saveWorkoutDraft;window.createPayment=createPayment;window.updatePayment=updatePayment;window.deletePayment=deletePayment;window.deleteExercise=deleteExercise;window.deleteWorkout=deleteWorkout;window.deleteAttendance=deleteAttendance;window.deleteStudent=deleteStudent;
+window.enter=enter;window.exit=exit;window.show=show;window.saveAttendance=saveAttendance;window.addWorkout=addWorkout;window.filterExerciseOptions=filterExerciseOptions;window.previewExercise=previewExercise;window.previewUploadedExerciseImage=previewUploadedExerciseImage;window.addExerciseToDraft=addExerciseToDraft;window.removeDraftExercise=removeDraftExercise;window.closeWorkoutModal=closeWorkoutModal;window.saveWorkoutDraft=saveWorkoutDraft;window.createPayment=createPayment;window.updatePayment=updatePayment;window.deletePayment=deletePayment;window.deleteExercise=deleteExercise;window.deleteWorkout=deleteWorkout;window.deleteAttendance=deleteAttendance;window.deleteStudent=deleteStudent;window.changeUserPassword=changeUserPassword;
 sb.auth.getSession().then(async({data,error})=>{
  if(error){message('Não foi possível validar a sessão. Entre novamente.');return;}
  if(data.session){
