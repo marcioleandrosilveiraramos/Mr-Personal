@@ -28,10 +28,16 @@ async function enter(){
     currentUser=data.user;
     const {data:p,error:pe}=await sb.from('profiles').select('*').eq('id',currentUser.id).single();
     if(pe) throw pe;
+    if(!p || !['admin','aluno'].includes(p.role)) throw new Error('Perfil sem permissão válida. Procure o administrador do sistema.');
     profile=p; role=p.role; renderUserName();
     $('login').style.display='none'; $('app').style.display='block';
     await refreshData(); renderNav(); await show('Início');
-  }catch(e){message('Não foi possível entrar: '+e.message);}
+  }catch(e){
+    await sb.auth.signOut();
+    currentUser=null; profile=null; role='aluno';
+    $('app').style.display='none'; $('login').style.display='grid';
+    message('Acesso bloqueado: '+e.message);
+  }
 }
 async function exit(){await sb.auth.signOut();currentUser=null;profile=null;$('app').style.display='none';$('login').style.display='grid';$('pass').value='';}
 async function refreshData(){
@@ -263,6 +269,23 @@ async function createStudent(ev){
 }
 
 window.enter=enter;window.exit=exit;window.show=show;window.saveAttendance=saveAttendance;window.addWorkout=addWorkout;window.filterExerciseOptions=filterExerciseOptions;window.previewExercise=previewExercise;window.previewUploadedExerciseImage=previewUploadedExerciseImage;window.addExerciseToDraft=addExerciseToDraft;window.removeDraftExercise=removeDraftExercise;window.closeWorkoutModal=closeWorkoutModal;window.saveWorkoutDraft=saveWorkoutDraft;window.createPayment=createPayment;window.updatePayment=updatePayment;window.deletePayment=deletePayment;window.deleteExercise=deleteExercise;window.deleteStudent=deleteStudent;
-sb.auth.getSession().then(async({data})=>{if(data.session){currentUser=data.session.user;try{const {data:p,error}=await sb.from('profiles').select('*').eq('id',currentUser.id).single();if(error)throw error;profile=p;role=p.role;renderUserName();$('login').style.display='none';$('app').style.display='block';await refreshData();renderNav();await show('Início');}catch(e){message('Erro ao recuperar sessão: '+e.message);}}});
+sb.auth.getSession().then(async({data,error})=>{
+ if(error){message('Não foi possível validar a sessão. Entre novamente.');return;}
+ if(data.session){
+  currentUser=data.session.user;
+  try{
+   const {data:p,error:pe}=await sb.from('profiles').select('*').eq('id',currentUser.id).single();
+   if(pe)throw pe;
+   if(!p || !['admin','aluno'].includes(p.role))throw new Error('Perfil sem permissão válida.');
+   profile=p;role=p.role;renderUserName();
+   $('login').style.display='none';$('app').style.display='block';
+   await refreshData();renderNav();await show('Início');
+  }catch(e){
+   await sb.auth.signOut();currentUser=null;profile=null;role='aluno';
+   $('app').style.display='none';$('login').style.display='grid';
+   message('Sessão bloqueada: '+e.message+'. Entre novamente ou contate o administrador.');
+  }
+ }
+});
 </script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("PWA indisponível:",err)));}</script>
 </body></html>
