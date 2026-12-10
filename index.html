@@ -1,6 +1,18 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#263d25"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.svg" type="image/svg+xml"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><title>Mr-personal</title>
 <style>
 :root{--g:#263d25;--s:#c4c8c3;--bg:#f3f5f1;--line:#e1e6df}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px Arial,sans-serif;color:#202820}button{background:var(--g);color:white;border:0;border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:bold}button.alt{background:#edf1eb;color:var(--g);border:1px solid var(--line)}input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px}label{display:block;margin:12px 0 5px;color:#687268;font-size:13px}.login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#1d321d,#40583b);padding:18px}.box{background:white;border:1px solid var(--line);border-radius:17px;padding:20px;margin-bottom:15px}.login .box{width:min(420px,100%);padding:28px}.logo{width:110px;height:110px;object-fit:cover;border-radius:14px;display:block;margin:auto}.word{text-align:center;color:var(--g);font-weight:bold;letter-spacing:4px;margin:12px}.hint{font-size:12px;color:#687268;background:#f1f4ef;padding:10px;border-radius:9px;margin-top:13px}.app{display:none}.side{position:fixed;inset:0 auto 0 0;width:230px;background:var(--g);color:white;padding:18px}.brand{display:flex;align-items:center;gap:10px;padding-bottom:15px;border-bottom:1px solid #ffffff33}.brand img{width:48px;height:48px;object-fit:cover;border-radius:8px}.nav{display:grid;gap:7px;margin-top:20px}.nav button{text-align:left;background:transparent;color:white}.nav button.active{background:#ffffff22}main{margin-left:230px;padding:25px;max-width:1400px}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:20px}.top-left{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;min-width:0;width:100%}.user-name{display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:2px;background:#eaf2e7;color:var(--g);border:1px solid var(--line);border-radius:12px;padding:7px 13px;font-size:13px;font-weight:bold;white-space:nowrap}.user-cref{font-size:10px;font-weight:600;color:#687268}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.metric{font-size:29px;font-weight:bold;margin:8px 0}.muted{color:#687268;font-size:13px}.pill{display:inline-block;background:#eaf2e7;color:#31582e;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:bold}.pending{background:#fff1d6;color:#805b14}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:12px 0}.table{width:100%;border-collapse:collapse}.table td,.table th{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line);font-size:13px}.table th{color:#687268}.upload{border:1px dashed #9eae9a;border-radius:10px;padding:13px;margin-top:8px}.hide{display:none}.formgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end}.formgrid>div{min-width:0}.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}.modal.open{display:flex}.modalcard{background:white;width:min(760px,100%);max-height:92vh;overflow:auto;border-radius:16px;padding:20px;box-shadow:0 15px 50px #0003}.exercise-list{margin:12px 0}.exercise-preview{display:flex;gap:12px;align-items:center;background:#f4f7f2;border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0}.exercise-preview img{width:112px;height:100px;object-fit:cover;border-radius:9px}.exercise-preview b{display:block;margin-bottom:5px}.exercise-item img{width:76px;height:70px;object-fit:cover;border-radius:8px}.exercise-item .ex-info{display:flex;align-items:center;gap:10px;min-width:0}.student-exercise{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.student-exercise img{width:100px;height:90px;object-fit:cover;border-radius:10px}.student-exercise .ex-text{flex:1;min-width:0}.exercise-item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px;border-bottom:1px solid var(--line)}.notice{background:#faf7ed;border-left:3px solid #b7a77c;padding:10px;font-size:12px;color:#665a3d;border-radius:5px;margin-top:12px}
+.nav-alert{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:5px;border-radius:12px;background:#d83b3b;color:#fff;font-size:10px;font-weight:bold}
+.chat-layout{display:grid;grid-template-columns:minmax(180px,240px) 1fr;gap:14px}
+.chat-thread{height:390px;overflow:auto;background:#f7f9f6;border:1px solid var(--line);border-radius:12px;padding:12px}
+.chat-bubble{max-width:82%;padding:10px 12px;border-radius:13px;margin:8px 0;overflow-wrap:anywhere}
+.chat-bubble.mine{margin-left:auto;background:#e4efdf;border:1px solid #d4e2ce}
+.chat-bubble.other{margin-right:auto;background:#fff;border:1px solid var(--line)}
+.chat-meta{font-size:10px;color:#687268;margin-top:5px}
+.chat-compose{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
+.chat-compose textarea{flex:1;min-height:58px;resize:vertical;padding:11px;border:1px solid var(--line);border-radius:9px;font:14px Arial,sans-serif}
+.chat-student{width:100%;text-align:left;margin:4px 0;background:#edf1eb;color:var(--g);border:1px solid var(--line)}
+.chat-student.selected{background:#dce9d6;border-color:#a9bea2}
+#messageToast{position:fixed;right:18px;top:18px;z-index:50;background:#263d25;color:#fff;padding:13px 16px;border-radius:12px;box-shadow:0 8px 28px #0003;max-width:min(360px,calc(100vw - 36px))}
 @media(max-width:850px){.formgrid{grid-template-columns:repeat(2,1fr)}.side{width:70px;padding:10px}.brand{justify-content:center}.brand div{display:none}.nav button{font-size:0;text-align:center;padding:12px 2px}.nav button:first-letter{font-size:18px}main{margin-left:70px;padding:15px}.grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.formgrid{grid-template-columns:1fr 1fr}.side{inset:auto 0 0;width:100%;height:62px;padding:4px;z-index:5}.brand{display:none}.nav{display:flex;margin:0;height:100%;justify-content:space-around}.nav button{font-size:10px;flex:1;padding:8px 2px}main{margin:0;padding:15px 12px 80px}.grid{gap:8px}.box{padding:14px}.table th:nth-child(2),.table td:nth-child(2){display:none}}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -14,6 +26,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_SB4WbgWKAea1XeVPJr_Awg_gziK-keU';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let role='aluno', page='Início', currentUser=null, profile=null;
 let students=[], workouts=[], payments=[], evaluations=[], attendance=[];
+let selectedChatStudentId=null, unreadMessagesCount=0, unreadByStudent={}, messageRealtime=null;
 const $ = id => document.getElementById(id);
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function money(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
@@ -43,7 +56,7 @@ async function enter(){
     if(!p || !['admin','aluno'].includes(p.role)) throw new Error('Perfil sem permissão válida. Procure o administrador do sistema.');
     profile=p; role=p.role; renderUserName();
     $('login').style.display='none'; $('app').style.display='block';
-    await refreshData(); renderNav(); await show('Início');
+    await refreshData(); await updateUnreadCount(); startMessageRealtime(); renderNav(); await show('Início');
   }catch(e){
     await sb.auth.signOut();
     currentUser=null; profile=null; role='aluno';
@@ -51,7 +64,7 @@ async function enter(){
     message('Acesso bloqueado: '+e.message);
   }
 }
-async function exit(){await sb.auth.signOut();currentUser=null;profile=null;$('app').style.display='none';$('login').style.display='grid';$('pass').value='';}
+async function exit(){if(messageRealtime){sb.removeChannel(messageRealtime);messageRealtime=null;}await sb.auth.signOut();currentUser=null;profile=null;selectedChatStudentId=null;unreadMessagesCount=0;$('app').style.display='none';$('login').style.display='grid';$('pass').value='';}
 async function refreshData(){
   const own=role==='admin'?'*':`*`;
   const [st,wo,pa,at]=await Promise.all([
@@ -63,9 +76,13 @@ async function refreshData(){
   for(const r of [st,wo,pa,at]) if(r.error) throw r.error;
   students=st.data; workouts=wo.data; payments=pa.data; attendance=at.data;
 }
-function renderNav(){let a=role==='admin'?['Início','Alunos','Treinos','Financeiro','Frequência']:['Início','Meu treino','Pagamentos','Frequência'];$('nav').innerHTML=a.map((x,i)=>`<button class="${x===page?'active':''}" onclick="show('${x}')">${(role==='admin'?['⌂','♙','▤','R$','✓']:['⌂','▤','R$','✓'])[i]} ${x}</button>`).join('');}
+function renderNav(){
+ const a=role==='admin'?['Início','Alunos','Treinos','Financeiro','Frequência','Comunicação']:['Início','Meu treino','Pagamentos','Frequência','Comunicação'];
+ const icons=role==='admin'?['⌂','♙','▤','R$','✓','✉']:['⌂','▤','R$','✓','✉'];
+ $('nav').innerHTML=a.map((x,i)=>`<button class="${x===page?'active':''}" onclick="show('${x}')">${icons[i]} ${x}${x==='Comunicação'&&unreadMessagesCount?'<span class="nav-alert">'+unreadMessagesCount+'</span>':''}</button>`).join('');
+}
 async function show(p){
- const allowed=role==='admin'?['Início','Alunos','Treinos','Financeiro','Frequência']:['Início','Meu treino','Pagamentos','Frequência'];
+ const allowed=role==='admin'?['Início','Alunos','Treinos','Financeiro','Frequência','Comunicação']:['Início','Meu treino','Pagamentos','Frequência','Comunicação'];
  if(!allowed.includes(p)){message('Você não tem permissão para acessar esta área.');p=role==='admin'?'Início':'Início';}
  page=p;$('crumb').textContent=p;$('heading').textContent=p==='Início'?(role==='admin'?'Painel do Personal':'Área do Aluno'):p;renderNav();
  try{await refreshData();}catch(e){$('content').innerHTML=`<div class="box">Erro ao carregar dados: ${esc(e.message)}</div>`;return;}
@@ -101,8 +118,74 @@ async function show(p){
  }else if(p==='Pagamentos'){
   $('content').innerHTML=`<div class="box"><h3>Meus pagamentos</h3>${payments.map(x=>`<div class="row">${money(x.amount)} · ${esc(x.due_date||'—')} <span class="pill">${esc(x.status)}</span></div>`).join('')||'Nenhum pagamento cadastrado.'}<div class="notice">Os pagamentos são registrados exclusivamente pelo administrador. Esta tela é somente para consulta.</div></div>`;}else if(p==='Frequência'){
   $('content').innerHTML=`<div class="box"><h3>Minha frequência</h3>${attendance.map(x=>`<div class="row">${esc(x.attendance_date)} · ${x.present?'Presente':'Ausente'}</div>`).join('')||'Nenhum registro disponível.'}</div>`;
+ }else if(p==='Comunicação'){
+  await renderCommunication();
  }
 }
+
+async function updateUnreadCount(){
+ if(!currentUser)return;
+ let q=sb.from('messages').select('id,student_id').is('read_at',null).neq('sender_id',currentUser.id);
+ if(role==='aluno')q=q.eq('student_id',currentUser.id);
+ const {data,error}=await q;
+ if(error){console.warn('Não foi possível consultar mensagens não lidas:',error.message);return;}
+ unreadMessagesCount=(data||[]).length;unreadByStudent={};
+ for(const m of (data||[]))unreadByStudent[m.student_id]=(unreadByStudent[m.student_id]||0)+1;
+}
+function showMessageToast(text){
+ let el=$('messageToast');
+ if(!el){el=document.createElement('div');el.id='messageToast';document.body.appendChild(el);}
+ el.textContent=text;
+ clearTimeout(window.__mrToastTimer);
+ window.__mrToastTimer=setTimeout(()=>el.remove(),6500);
+ if('Notification' in window && Notification.permission==='granted'){
+  try{new Notification('Mr-Personal',{body:text,icon:'./icon-192.svg'});}catch(_){}
+ }
+}
+function startMessageRealtime(){
+ if(messageRealtime){sb.removeChannel(messageRealtime);messageRealtime=null;}
+ messageRealtime=sb.channel('mrpersonal-messages-'+currentUser.id)
+  .on('postgres_changes',{event:'*',schema:'public',table:'messages'},async payload=>{
+   const m=payload.new||payload.old;
+   await updateUnreadCount();renderNav();
+   if(payload.eventType==='INSERT' && m.sender_id!==currentUser.id){
+    const student=students.find(x=>x.id===m.student_id);
+    showMessageToast('Nova mensagem de '+(role==='admin'?(student?.name||'aluno'):'administrador')+'.');
+   }
+   if(page==='Comunicação')await renderCommunication();
+  }).subscribe();
+}
+async function selectChatStudent(id){selectedChatStudentId=id;await renderCommunication();}
+async function renderCommunication(){
+ if(role==='admin'&&!students.length){$('content').innerHTML='<div class="box"><h3>Comunicação</h3><p class="muted">Cadastre um aluno para iniciar uma conversa.</p></div>';return;}
+ if(role==='admin'&&(!selectedChatStudentId||!students.some(x=>x.id===selectedChatStudentId)))selectedChatStudentId=students[0]?.id||null;
+ const studentId=role==='admin'?selectedChatStudentId:currentUser.id;
+ const student=students.find(x=>x.id===studentId);
+ const {data:rows,error}=await sb.from('messages').select('*').eq('student_id',studentId).order('created_at',{ascending:true});
+ if(error){$('content').innerHTML='<div class="box">Não foi possível carregar a conversa: '+esc(error.message)+'</div>';return;}
+ const unread=(rows||[]).filter(m=>m.sender_id!==currentUser.id&&!m.read_at);
+ if(unread.length){
+  const {error:readError}=await sb.from('messages').update({read_at:new Date().toISOString()}).eq('student_id',studentId).neq('sender_id',currentUser.id).is('read_at',null);
+  if(!readError){unread.forEach(m=>m.read_at=new Date().toISOString());await updateUnreadCount();renderNav();}
+ }
+ const thread=(rows||[]).map(m=>{
+  const mine=m.sender_id===currentUser.id;
+  const sender=mine?'Você':(role==='admin'?(student?.name||'Aluno'):'Administrador');
+  return '<div class="chat-bubble '+(mine?'mine':'other')+'"><div>'+esc(m.body)+'</div><div class="chat-meta">'+esc(sender)+' · '+esc(new Date(m.created_at).toLocaleString('pt-BR'))+'</div></div>';
+ }).join('')||'<p class="muted">Nenhuma mensagem ainda. Envie a primeira mensagem para iniciar a conversa.</p>';
+ const selector=role==='admin'?'<div class="box"><h3>Alunos</h3>'+students.map(st=>'<button type="button" class="chat-student '+(st.id===studentId?'selected':'')+'" onclick="selectChatStudent(\''+esc(st.id)+'\')">'+esc(st.name||'Aluno')+(unreadByStudent[st.id]?' <span class="nav-alert">'+unreadByStudent[st.id]+'</span>':'')+'</button>').join('')+'</div>':'';
+ $('content').innerHTML='<div class="chat-layout">'+selector+'<div class="box"><h3>'+(role==='admin'?'Conversa com '+esc(student?.name||'aluno'):'Conversa com o administrador')+'</h3><div class="chat-thread" id="chatThread">'+thread+'</div><form class="chat-compose" onsubmit="sendChatMessage(event)"><textarea name="body" maxlength="4000" required placeholder="Escreva sua mensagem..."></textarea><button type="submit">Enviar</button></form></div></div>';
+ const el=$('chatThread');if(el)el.scrollTop=el.scrollHeight;
+}
+async function sendChatMessage(ev){
+ ev.preventDefault();const body=String(new FormData(ev.target).get('body')||'').trim();if(!body)return;
+ const studentId=role==='admin'?selectedChatStudentId:currentUser.id;
+ if(!studentId){message('Selecione um aluno para enviar a mensagem.');return;}
+ const {error}=await sb.from('messages').insert({student_id:studentId,sender_id:currentUser.id,body});
+ if(error){message('Não foi possível enviar a mensagem: '+error.message);return;}
+ ev.target.reset();await renderCommunication();await updateUnreadCount();renderNav();
+}
+window.selectChatStudent=selectChatStudent;window.sendChatMessage=sendChatMessage;
 const exerciseCatalog={
  'Peito':['Supino reto com barra','Supino inclinado com halteres','Crucifixo com halteres','Crossover na polia','Flexão de braços'],
  'Costas':['Puxada frontal','Remada baixa','Remada curvada','Remada unilateral com halter','Pulldown'],
@@ -331,7 +414,7 @@ sb.auth.getSession().then(async({data,error})=>{
    if(!p || !['admin','aluno'].includes(p.role))throw new Error('Perfil sem permissão válida.');
    profile=p;role=p.role;renderUserName();
    $('login').style.display='none';$('app').style.display='block';
-   await refreshData();renderNav();await show('Início');
+   await refreshData();await updateUnreadCount();startMessageRealtime();renderNav();await show('Início');
   }catch(e){
    await sb.auth.signOut();currentUser=null;profile=null;role='aluno';
    $('app').style.display='none';$('login').style.display='grid';
