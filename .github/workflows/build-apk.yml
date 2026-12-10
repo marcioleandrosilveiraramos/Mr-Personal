@@ -1,3 +1,4 @@
+# APK build workflow for the current Mr Personal release.
 name: Build Mr-Personal Android APK
 
 on:
