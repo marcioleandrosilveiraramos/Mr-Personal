@@ -4,3 +4,7 @@ supabase/**
 *.md
 wrangler.jsonc
 .assetsignore
+node_modules/**
+android/**
+windows/**
+*.zip
