@@ -108,7 +108,7 @@ async function show(p){
   $('content').innerHTML=`<div class="box"><h3>Cadastrar aluno</h3><p class="muted">A conta será criada no Supabase. O nome de usuário será gerado automaticamente a partir do nome do aluno.</p>
   <form id="studentForm" onsubmit="createStudent(event)">
   <label>Nome completo</label><input name="name" required maxlength="120" placeholder="Nome do aluno">
-  <label>E-mail</label><input name="email" type="email" required placeholder="aluno@email.com">
+  
   <label>Senha inicial</label><input name="password" type="password" required minlength="8" placeholder="Mínimo de 8 caracteres">
   <label>Telefone</label><input name="phone" type="tel" placeholder="(00) 00000-0000">
   <label>Data de nascimento</label><input name="birth_date" type="date">
@@ -448,7 +448,7 @@ async function changeUserPassword(id,name){
 async function createStudent(ev){
  ev.preventDefault();
  const form=ev.target, fd=new FormData(form);
- const payload={name:fd.get('name').trim(),email:fd.get('email').trim(),password:fd.get('password'),phone:fd.get('phone').trim(),birth_date:fd.get('birth_date')||null,plan:fd.get('plan').trim()};
+ const payload={name:fd.get('name').trim(),email:'aluno-'+crypto.randomUUID()+'@mrpersonal.app',password:fd.get('password'),phone:fd.get('phone').trim(),birth_date:fd.get('birth_date')||null,plan:fd.get('plan').trim()};
  if(payload.password.length<8){message('A senha inicial precisa ter pelo menos 8 caracteres.');return;}
  try{
   const {data,error}=await sb.functions.invoke('admin-create-student',{body:payload});
