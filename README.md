@@ -18,3 +18,5 @@ O nome do Worker está definido como `mrpersonal`. Faça o deploy a partir da br
 ## Backend
 
 O app utiliza Supabase. As Edge Functions e migrações ficam em `supabase/` e são administradas separadamente do deploy dos arquivos estáticos do Worker.
+
+<!-- Trigger Cloudflare Workers Builds -->
