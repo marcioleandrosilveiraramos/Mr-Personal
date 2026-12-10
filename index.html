@@ -174,9 +174,20 @@ async function renderCommunication(){
   return '<div class="chat-bubble '+(mine?'mine':'other')+'"><div>'+esc(m.body)+'</div><div class="chat-meta">'+esc(sender)+' · '+esc(new Date(m.created_at).toLocaleString('pt-BR'))+'</div></div>';
  }).join('')||'<p class="muted">Nenhuma mensagem ainda. Envie a primeira mensagem para iniciar a conversa.</p>';
  const selector=role==='admin'?'<div class="box"><h3>Alunos</h3>'+students.map(st=>'<button type="button" class="chat-student '+(st.id===studentId?'selected':'')+'" onclick="selectChatStudent(\''+esc(st.id)+'\')">'+esc(st.name||'Aluno')+(unreadByStudent[st.id]?' <span class="nav-alert">'+unreadByStudent[st.id]+'</span>':'')+'</button>').join('')+'</div>':'';
- $('content').innerHTML='<div class="chat-layout">'+selector+'<div class="box"><div class="row"><h3 style="margin:0">'+(role==='admin'?'Conversa com '+esc(student?.name||'aluno'):'Conversa com o administrador')+'</h3><button class="alt" type="button" onclick="enableMessageAlerts()">Ativar alertas</button></div><p class="muted">As mensagens chegam em tempo real. Autorize as notificações do navegador para receber avisos enquanto o aplicativo estiver aberto.</p><div class="chat-thread" id="chatThread">'+thread+'</div><form class="chat-compose" onsubmit="sendChatMessage(event)"><textarea name="body" maxlength="4000" required placeholder="Escreva sua mensagem..."></textarea><button type="submit">Enviar</button></form></div></div>';
+ $('content').innerHTML='<div class="chat-layout">'+selector+'<div class="box"><div class="row"><h3 style="margin:0">'+(role==='admin'?'Conversa com '+esc(student?.name||'aluno'):'Conversa com o administrador')+'</h3><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="alt" type="button" onclick="enableMessageAlerts()">Ativar alertas</button><button type="button" style="background:#a33" onclick="clearChatHistory()">Apagar histórico</button></div></div><p class="muted">As mensagens chegam em tempo real. Autorize as notificações do navegador para receber avisos enquanto o aplicativo estiver aberto.</p><div class="chat-thread" id="chatThread">'+thread+'</div><form class="chat-compose" onsubmit="sendChatMessage(event)"><textarea name="body" maxlength="4000" required placeholder="Escreva sua mensagem..."></textarea><button type="submit">Enviar</button></form></div></div>';
  const el=$('chatThread');if(el)el.scrollTop=el.scrollHeight;
 }
+async function clearChatHistory(){
+ const studentId=role==='admin'?selectedChatStudentId:currentUser?.id;
+ if(!studentId){message('Não foi possível identificar a conversa.');return;}
+ const who=role==='admin'?(students.find(x=>x.id===studentId)?.name||'este aluno'):'sua conversa com o administrador';
+ if(!confirm('Apagar permanentemente todo o histórico de mensagens de '+who+'? Esta ação não pode ser desfeita.'))return;
+ const {error,count}=await sb.from('messages').delete({count:'exact'}).eq('student_id',studentId);
+ if(error){message('Não foi possível apagar o histórico: '+error.message);return;}
+ message('Histórico de mensagens apagado.');
+ await updateUnreadCount();renderNav();await renderCommunication();
+}
+window.clearChatHistory=clearChatHistory;
 async function sendChatMessage(ev){
  ev.preventDefault();const body=String(new FormData(ev.target).get('body')||'').trim();if(!body)return;
  const studentId=role==='admin'?selectedChatStudentId:currentUser.id;
