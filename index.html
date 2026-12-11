@@ -358,10 +358,10 @@ async function attachDraftExerciseImage(index,input){
 }
 async function findAutomaticExerciseImages(name){
  const queries=[
-  name+' bodybuilding exercise gym',
-  name+' weight training exercise',
-  name+' dumbbell barbell gym workout',
-  name+' strength training machine exercise'
+  name+' exercise workout animated GIF',
+  name+' bodybuilding exercise animated GIF',
+  name+' weight training exercise GIF',
+  name+' gym workout movement GIF'
  ];
  const results=[];
  for(const term of queries){
@@ -371,11 +371,11 @@ async function findAutomaticExerciseImages(name){
    if(!response.ok)continue;
    const data=await response.json();
    for(const page of Object.values(data.query?.pages||{})){
-    const info=page.imageinfo?.[0],src=info?.thumburl||info?.url;
-    if(info?.mime==='image/jpeg'&&src&&!results.includes(src))results.push(src);
+    const info=page.imageinfo?.[0],src=info?.url||info?.thumburl;
+    if(info?.mime==='image/gif'&&src&&!results.includes(src))results.push(src);
    }
    if(results.length>=18)break;
-  }catch(err){console.warn('Falha ao buscar imagens JPEG no Wikimedia Commons',err);}
+  }catch(err){console.warn('Falha ao buscar GIFs no Wikimedia Commons',err);}
  }
  return results.slice(0,18);
 }
