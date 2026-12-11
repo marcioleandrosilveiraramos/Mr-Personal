@@ -313,7 +313,7 @@ async function fileToCompressedDataUrl(file){
 }
 function previewExercise(){
  const name=$('exerciseChoice').value;const img=exerciseImage(name);const info=exerciseInfo(name);
- const imageActions=role==='admin'&&name&&!$('customExercise')?.value.trim()?`<div style="grid-column:1/-1;margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="alt" onclick="searchSelectedExerciseImages()">Pesquisar imagens na internet</button><button type="button" class="alt" onclick="document.getElementById('selectedExerciseImageFile').click()">Anexar imagem</button><input id="selectedExerciseImageFile" type="file" accept="image/*" style="display:none" onchange="attachCurrentExerciseImage(this)"></div>`:'';
+ const imageActions=role==='admin'&&name&&!$('customExercise')?.value.trim()?`<div style="grid-column:1/-1;margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="alt" onclick="searchSelectedExerciseImages()">Pesquisar na internet</button><button type="button" class="alt" onclick="document.getElementById('selectedExerciseImageFile').click()">Escolher do computador</button><input id="selectedExerciseImageFile" type="file" accept="image/*" style="display:none" onchange="attachCurrentExerciseImage(this)"></div>`:'';
  $('exercisePreview').innerHTML=name?`${img?`<img src="${esc(img)}" alt="Imagem cadastrada para ${esc(name)}">`:'<div style="width:112px;height:100px;border-radius:9px;background:#f1f4ef;display:grid;place-items:center;font-size:28px">📷</div>'}<div><b>${esc(name)}</b><small class="muted">${esc(info[0])}<br>Equipamento: ${esc(info[1])}<br>${img?'Imagem cadastrada para este exercício.':'Nenhuma imagem cadastrada para este exercício.'}</small></div>${imageActions}`:'<span class="muted">Selecione um exercício para ver a demonstração.</span>';
 }
 function searchSelectedExerciseImages(){
@@ -416,7 +416,7 @@ function renderManualExerciseImages(){
  if(!pendingManualExercise){box.style.display='none';box.innerHTML='';return;}
  const name=pendingManualExercise.name;
  box.style.display='grid';
- const upload='<div style="grid-column:1/-1;padding:12px;border:1px dashed #9aaa96;border-radius:9px"><b>Imagem do exercício</b><br><button type="button" class="alt" style="margin-top:8px" onclick="searchManualExerciseImagesNow()">Pesquisar imagens na internet</button><button type="button" class="alt" style="display:inline-block;margin:8px 0 0 6px;padding:8px 12px" onclick="document.getElementById(\'manualExerciseImageFile\').click()">Anexar imagem</button><input id="manualExerciseImageFile" type="file" accept="image/*" style="display:none" onchange="attachManualExerciseImage(this)"></div>';
+ const upload='<div style="grid-column:1/-1;padding:12px;border:1px dashed #9aaa96;border-radius:9px"><b>Imagem do exercício</b><br><button type="button" class="alt" style="margin-top:8px" onclick="searchManualExerciseImagesNow()">Pesquisar na internet</button><button type="button" class="alt" style="display:inline-block;margin:8px 0 0 6px;padding:8px 12px" onclick="document.getElementById(\'manualExerciseImageFile\').click()">Escolher do computador</button><input id="manualExerciseImageFile" type="file" accept="image/*" style="display:none" onchange="attachManualExerciseImage(this)"></div>';
  if(!pendingManualExercise.imageOptions.length){
   box.innerHTML='<p class="muted" style="grid-column:1/-1">Não encontramos imagens automaticamente para '+esc(name)+'. Você pode anexar uma imagem do seu dispositivo abaixo.</p>'+upload;
   return;
