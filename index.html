@@ -333,7 +333,17 @@ function renderManualExerciseImages(){
  const query=encodeURIComponent(pendingManualExercise.name+' exercício academia');
  const searchUrl='https://www.google.com/search?tbm=isch&q='+query;
  box.style.display='grid';
- box.innerHTML='<p class="muted" style="grid-column:1/-1">Resultados encontrados no banco de imagens. Se não aparecerem opções, abra a pesquisa completa na internet:</p><a class="btn" href="'+searchUrl+'" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-align:center;text-decoration:none;padding:11px;margin:4px 0">🌐 Abrir pesquisa de imagens na internet</a>'+pendingManualExercise.imageOptions.map((url,i)=>'<button type="button" class="alt" style="padding:6px;border:2px solid #dce5d8;background:#fff" onclick="selectManualExerciseImage('+i+')"><img src="'+esc(url)+'" alt="Imagem opção '+(i+1)+' de '+esc(pendingManualExercise.name)+'" style="width:100%;height:145px;object-fit:contain;border-radius:8px"><small>Usar esta imagem</small></button>').join('')+'<button type="button" class="alt" style="grid-column:1/-1" onclick="addManualExerciseWithoutImage()">Adicionar exercício sem imagem</button>';
+ box.innerHTML='<p class="muted" style="grid-column:1/-1">Escolha uma miniatura abaixo para vincular diretamente à ficha. Para usar uma imagem encontrada no Google, abra a pesquisa em outra aba, clique com o botão direito na imagem, escolha “Copiar endereço da imagem”, volte a esta ficha e cole o endereço no campo abaixo.</p><a class="btn" href="'+searchUrl+'" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-align:center;text-decoration:none;padding:11px;margin:4px 0">🌐 Abrir pesquisa de imagens na internet (nova aba)</a>'+pendingManualExercise.imageOptions.map((url,i)=>'<button type="button" class="alt" style="padding:6px;border:2px solid #dce5d8;background:#fff" onclick="selectManualExerciseImage('+i+')"><img src="'+esc(url)+'" alt="Imagem opção '+(i+1)+' de '+esc(pendingManualExercise.name)+'" style="width:100%;height:145px;object-fit:contain;border-radius:8px"><small>Usar esta imagem</small></button>').join('')+'<div style="grid-column:1/-1;display:grid;gap:7px;margin-top:8px"><label for="manualExerciseImageUrl">Endereço da imagem copiado da internet</label><input id="manualExerciseImageUrl" type="url" placeholder="Cole aqui o endereço da imagem (https://...)"><button type="button" onclick="addManualExerciseWithImageUrl()">Usar imagem copiada e adicionar à ficha</button></div><button type="button" class="alt" style="grid-column:1/-1" onclick="addManualExerciseWithoutImage()">Adicionar exercício sem imagem</button>';
+}
+function addManualExerciseWithImageUrl(){
+ if(!pendingManualExercise)return;
+ const field=$('manualExerciseImageUrl');
+ const image_url=String(field?.value||'').trim();
+ if(!/^https?:\\/\\//i.test(image_url)){message('Cole o endereço da imagem usando https:// ou http://.');return;}
+ const ex=pendingManualExercise;
+ draftExercises.push({name:ex.name,sets:ex.sets,repetitions:ex.repetitions,image_url,imageOptions:[image_url],imageIndex:0});
+ pendingManualExercise=null;$('customExercise').value='';renderManualExerciseImages();previewExercise();renderDraftExercises();
+ message('Imagem vinculada ao exercício! A ficha continua aberta para você adicionar os próximos exercícios.');
 }
 function addManualExerciseWithoutImage(){
  if(!pendingManualExercise)return;
