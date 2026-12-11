@@ -113,16 +113,6 @@ Deno.serve(async (req) => {
       profile = uniqueMatches[0];
     }
 
-    const { data: userData, error: userError } =
-      await admin.auth.admin.getUserById(profile.id);
-
-    const email = userData?.user?.email;
-
-    if (userError || !email) {
-      console.error("Erro ao localizar conta:", userError);
-      return json({ error: "Conta de acesso não encontrada." });
-    }
-
     const auth = createClient(url, anonKey, {
       auth: {
         persistSession: false,
@@ -130,18 +120,54 @@ Deno.serve(async (req) => {
       },
     });
 
-    const { data, error } = await auth.auth.signInWithPassword({
-      email,
-      password: pass,
-    });
+    // Para nomes repetidos, testa a senha em cada conta correspondente.
+    // Só permite entrar quando exatamente um perfil aceita a combinação.
+    const candidates = username === "marcio" && profile?.role === "admin"
+      ? [profile]
+      : (profiles ?? []).filter((p) => {
+          const savedUsername = normalize(p.username);
+          const firstName = normalize(p.name);
+          return (savedUsername === username || firstName === username) &&
+            p.role === "aluno";
+        });
 
-    if (error || !data.session) {
+    const validSessions = [];
+
+    for (const candidate of candidates) {
+      const { data: userData, error: userError } =
+        await admin.auth.admin.getUserById(candidate.id);
+      const email = userData?.user?.email;
+
+      if (userError || !email) continue;
+
+      const { data, error } = await auth.auth.signInWithPassword({
+        email,
+        password: pass,
+      });
+
+      if (!error && data.session) {
+        validSessions.push({
+          profile: candidate,
+          session: data.session,
+          user: data.user,
+        });
+
+        // Mais de uma conta com a mesma senha: não escolher um perfil arbitrariamente.
+        if (validSessions.length > 1) {
+          return json({
+            error: "Mais de um cadastro com esse nome aceita esta senha. Peça ao administrador para definir senhas diferentes.",
+          });
+        }
+      }
+    }
+
+    if (validSessions.length === 0) {
       return json({ error: "Primeiro nome ou senha incorretos." });
     }
 
     return json({
-      session: data.session,
-      user: data.user,
+      session: validSessions[0].session,
+      user: validSessions[0].user,
     });
   } catch (error) {
     console.error("Erro no login:", error);
