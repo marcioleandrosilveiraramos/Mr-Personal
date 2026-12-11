@@ -391,7 +391,7 @@ function renderManualExerciseImages(){
  if(!pendingManualExercise){box.style.display='none';box.innerHTML='';return;}
  const name=pendingManualExercise.name;
  box.style.display='grid';
- const upload='<div style="grid-column:1/-1;padding:12px;border:1px dashed #9aaa96;border-radius:9px"><b>Imagem do exercício</b><br><button type="button" class="alt" style="margin-top:8px" onclick="searchManualExerciseImagesNow()">Pesquisar imagens na internet</button><br><label class="alt" style="display:inline-block;margin-top:8px;padding:8px;border-radius:7px;cursor:pointer">Anexar imagem do dispositivo<input type="file" accept="image/*" style="display:none" onchange="attachManualExerciseImage(this)"></label></div>';
+ const upload='<div style="grid-column:1/-1;padding:12px;border:1px dashed #9aaa96;border-radius:9px"><b>Imagem do exercício</b><br><button type="button" class="alt" style="margin-top:8px" onclick="searchManualExerciseImagesNow()">Pesquisar imagens na internet</button><button type="button" class="alt" style="display:inline-block;margin:8px 0 0 6px;padding:8px 12px" onclick="document.getElementById(\'manualExerciseImageFile\').click()">Anexar imagem</button><input id="manualExerciseImageFile" type="file" accept="image/*" style="display:none" onchange="attachManualExerciseImage(this)"></div>';
  if(!pendingManualExercise.imageOptions.length){
   box.innerHTML='<p class="muted" style="grid-column:1/-1">Não encontramos imagens automaticamente para '+esc(name)+'. Você pode anexar uma imagem do seu dispositivo abaixo.</p>'+upload;
   return;
