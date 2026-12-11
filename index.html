@@ -374,14 +374,24 @@ function renderManualExerciseImages(){
  const box=$('manualExerciseImages');if(!box)return;
  if(!pendingManualExercise){box.style.display='none';box.innerHTML='';return;}
  const name=pendingManualExercise.name;
- const query=encodeURIComponent(name+' exercício academia');
- const searchUrl='https://www.google.com/search?tbm=isch&q='+query;
  box.style.display='grid';
+ const upload='<div style="grid-column:1/-1;padding:12px;border:1px dashed #9aaa96;border-radius:9px"><b>Adicionar imagem do seu dispositivo</b><br><label class="alt" style="display:inline-block;margin-top:8px;padding:8px;border-radius:7px;cursor:pointer">Anexar imagem<input type="file" accept="image/*" style="display:none" onchange="attachManualExerciseImage(this)"></label></div>';
  if(!pendingManualExercise.imageOptions.length){
-  box.innerHTML='<p class="muted" style="grid-column:1/-1">🔎 Procurando fotos e ilustrações de musculação para '+esc(name)+' (academia, pesos, halteres, barras e máquinas)...</p>';
+  box.innerHTML='<p class="muted" style="grid-column:1/-1">Não encontramos imagens automaticamente para '+esc(name)+'. Você pode anexar uma imagem do seu dispositivo abaixo.</p>'+upload;
   return;
  }
- box.innerHTML='<p class="muted" style="grid-column:1/-1">Imagens de musculação para '+esc(name)+'. Toque na foto ou ilustração desejada para salvar na ficha:</p>'+pendingManualExercise.imageOptions.map((url,i)=>'<button type="button" class="alt" aria-label="Salvar imagem de musculação para '+esc(name)+'" style="padding:6px;border:2px solid #dce5d8;background:#fff;cursor:pointer" onclick="previewManualExerciseImage('+i+')"><img src="'+esc(url)+'" alt="Exemplo de musculação: '+esc(name)+'" loading="lazy" style="width:100%;height:145px;object-fit:contain;border-radius:8px"><small>Salvar esta imagem na ficha</small></button>').join('')+'<p class="muted" style="grid-column:1/-1">Ao selecionar, o exercício é adicionado e você continua montando a mesma ficha.</p>';
+ box.innerHTML='<p class="muted" style="grid-column:1/-1">Imagens de musculação para '+esc(name)+'. Toque na foto desejada para salvar na ficha:</p>'+pendingManualExercise.imageOptions.map((url,i)=>'<button type="button" class="alt" aria-label="Salvar imagem de musculação para '+esc(name)+'" style="padding:6px;border:2px solid #dce5d8;background:#fff;cursor:pointer" onclick="previewManualExerciseImage('+i+')"><img src="'+esc(url)+'" alt="Exemplo de musculação: '+esc(name)+'" loading="lazy" style="width:100%;height:145px;object-fit:contain;border-radius:8px"><small>Salvar esta imagem na ficha</small></button>').join('')+upload+'<p class="muted" style="grid-column:1/-1">Ao selecionar uma imagem, o exercício será adicionado à ficha.</p>';
+}
+async function attachManualExerciseImage(input){
+ if(role!=='admin'){message('Apenas o administrador pode anexar imagens.');return;}
+ const file=input?.files?.[0];if(!file||!pendingManualExercise)return;
+ try{
+  const image_url=await fileToCompressedDataUrl(file);if(!pendingManualExercise)return;
+  const ex=pendingManualExercise;
+  draftExercises.push({name:ex.name,sets:ex.sets||String($('exerciseSets').value||'3'),repetitions:ex.repetitions||$('exerciseReps').value.trim()||'10 a 12',image_url,imageOptions:[],imageIndex:0});
+  pendingManualExercise=null;$('customExercise').value='';renderManualExerciseImages();previewExercise();renderDraftExercises();
+  message('Exercício manual com imagem adicionado. Salve a ficha para incluí-lo no semiautomático.');
+ }catch(error){message(error.message||'Não foi possível anexar a imagem.');}
 }
 function selectManualExerciseImage(index){
  if(role!=='admin'){message('Apenas o administrador pode selecionar imagens.');return;}
