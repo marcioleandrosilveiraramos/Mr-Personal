@@ -33,7 +33,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_SB4WbgWKAea1XeVPJr_Awg_gziK-keU';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let role='aluno', page='Início', currentUser=null, profile=null;
 let students=[], workouts=[], payments=[], evaluations=[], attendance=[];
-let selectedChatStudentId=null, unreadMessagesCount=0, unreadByStudent={}, messageRealtime=null, deferredInstallPrompt=null;
+let selectedChatStudentId=null, unreadMessagesCount=0, unreadByStudent={}, messageRealtime=null, deferredInstallPrompt=null; let selectedStudentWorkoutId=null;
 const $ = id => document.getElementById(id);
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function money(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
@@ -97,6 +97,7 @@ function renderNav(){
  const icons=role==='admin'?['⌂','♙','▤','R$','✓','✉']:['⌂','▤','💰','✓','✉','🔑'];
  $('nav').innerHTML=a.map((x,i)=>`<button class="${x===page?'active':''}" onclick="show('${x}')">${icons[i]} ${x}${x==='Comunicação'&&unreadMessagesCount?'<span class="nav-alert">'+unreadMessagesCount+'</span>':''}</button>`).join('');
 }
+function selectStudentWorkout(id){if(role!=='aluno'){message('Apenas o aluno pode selecionar sua ficha.');return;}selectedStudentWorkoutId=id===null?null:String(id);show('Meu treino');}
 async function show(p){
  const allowed=role==='admin'?['Início','Alunos','Treinos','Financeiro','Frequência','Comunicação']:['Início','Meu treino','Pagamentos','Frequência','Comunicação','Alterar senha'];
  if(!allowed.includes(p)){message('Você não tem permissão para acessar esta área.');p=role==='admin'?'Início':'Início';}
@@ -134,7 +135,12 @@ async function show(p){
  }else if(role==='aluno'&&p==='Alterar senha'){
   $('content').innerHTML=`<div class="box"><h3>Alterar minha senha</h3><p class="muted">Escolha uma nova senha para entrar no Mr-personal. Use pelo menos 8 caracteres.</p><form id="ownPasswordForm" onsubmit="changeOwnPassword(event)"><label>Nova senha</label><input id="newOwnPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Digite a nova senha"><label>Confirmar nova senha</label><input id="confirmOwnPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Digite novamente a nova senha"><button type="submit">Salvar nova senha</button></form></div>`;
  }else if(role==='aluno'&&p==='Meu treino'){
-  $('content').innerHTML=`<div class="box"><h3>Meu treino</h3>${workouts.map(x=>`<h4>${esc(x.title)}</h4><p>${esc(x.description||'')}</p>${(x.workout_exercises||[]).map(e=>`<div class="student-exercise">${(e.image_url||exerciseImage(e.name))?`<img src="${e.image_url||exerciseImage(e.name)}" alt="${esc(e.name)}">`:''}<div class="ex-text"><b>${esc(e.name)}</b><div class="muted">${esc(e.sets||'')} séries × ${esc(e.repetitions||'')} repetições</div><div class="muted">${esc(exerciseInfo(e.name)[0])} · ${esc(exerciseInfo(e.name)[1])}</div></div></div>`).join('')}`).join('')||'Nenhum treino disponível ainda.'}</div>`;
+  const selected=workouts.find(w=>String(w.id)===String(selectedStudentWorkoutId));
+  if(selected){
+   $('content').innerHTML=`<div class="box"><button type="button" class="alt" onclick="selectStudentWorkout(null)">← Escolher outra ficha</button><h3>${esc(selected.title||'Minha ficha de treino')}</h3><p>${esc(selected.description||'')}</p><p class="muted">${(selected.workout_exercises||[]).length} exercícios nesta ficha</p>${(selected.workout_exercises||[]).map(e=>`<div class="student-exercise">${(e.image_url||exerciseImage(e.name))?`<img src="${e.image_url||exerciseImage(e.name)}" alt="${esc(e.name)}">`:''}<div class="ex-text"><b>${esc(e.name)}</b><div class="muted">${esc(e.sets||'')} séries × ${esc(e.repetitions||'')} repetições</div><div class="muted">${esc(exerciseInfo(e.name)[0])} · ${esc(exerciseInfo(e.name)[1])}</div></div></div>`).join('')||'<p class="muted">Esta ficha ainda não possui exercícios.</p>'}</div>`;
+  }else{
+   $('content').innerHTML=`<div class="box"><h3>Escolha sua ficha de treino</h3><p class="muted">Selecione a ficha que deseja realizar agora.</p>${workouts.map(x=>`<div class="box" style="margin-top:12px"><h4>${esc(x.title||'Ficha de treino')}</h4><p>${esc(x.description||'')}</p><p class="muted">${(x.workout_exercises||[]).length} exercícios</p><button type="button" onclick="selectStudentWorkout('${esc(x.id)}')">Selecionar esta ficha</button></div>`).join('')||'<p class="muted">Nenhuma ficha disponível. Peça ao administrador para cadastrar uma ficha para você.</p>'}</div>`;
+  }
  }else if(p==='Pagamentos'){
   $('content').innerHTML=`<div class="box"><h3>Meus pagamentos</h3>${payments.map(x=>`<div class="row">${money(x.amount)} · ${esc(x.due_date||'—')} <span class="pill">${esc(x.status)}</span></div>`).join('')||'Nenhum pagamento cadastrado.'}<div class="notice">Os pagamentos são registrados exclusivamente pelo administrador. Esta tela é somente para consulta.</div></div>`;}else if(p==='Frequência'){
   $('content').innerHTML=`<div class="box"><h3>Minha frequência</h3>${attendance.map(x=>`<div class="row">${esc(x.attendance_date)} · ${x.present?'Presente':'Ausente'}</div>`).join('')||'Nenhum registro disponível.'}</div>`;
@@ -695,7 +701,7 @@ async function createStudent(ev){
  }catch(e){message('Não foi possível cadastrar o aluno: '+(e.message||'Erro desconhecido')+'. Confira se a função admin-create-student já foi publicada no Supabase.');}
 }
 
-window.changeOwnPassword=changeOwnPassword;window.enter=enter;window.exit=exit;window.show=show;window.saveAttendance=saveAttendance;window.addWorkout=addWorkout;window.editWorkout=editWorkout;window.filterExerciseOptions=filterExerciseOptions;window.previewExercise=previewExercise;window.addExerciseToDraft=addExerciseToDraft;window.selectManualExerciseImage=selectManualExerciseImage;window.changeDraftExerciseImage=changeDraftExerciseImage;window.removeDraftExercise=removeDraftExercise;window.closeWorkoutModal=closeWorkoutModal;window.saveWorkoutDraft=saveWorkoutDraft;window.createPayment=createPayment;window.updatePayment=updatePayment;window.deletePayment=deletePayment;window.deleteExercise=deleteExercise;window.deleteWorkout=deleteWorkout;window.deleteAttendance=deleteAttendance;window.deleteStudent=deleteStudent;window.changeUserPassword=changeUserPassword;
+window.selectStudentWorkout=selectStudentWorkout;window.changeOwnPassword=changeOwnPassword;window.enter=enter;window.exit=exit;window.show=show;window.saveAttendance=saveAttendance;window.addWorkout=addWorkout;window.editWorkout=editWorkout;window.filterExerciseOptions=filterExerciseOptions;window.previewExercise=previewExercise;window.addExerciseToDraft=addExerciseToDraft;window.selectManualExerciseImage=selectManualExerciseImage;window.changeDraftExerciseImage=changeDraftExerciseImage;window.removeDraftExercise=removeDraftExercise;window.closeWorkoutModal=closeWorkoutModal;window.saveWorkoutDraft=saveWorkoutDraft;window.createPayment=createPayment;window.updatePayment=updatePayment;window.deletePayment=deletePayment;window.deleteExercise=deleteExercise;window.deleteWorkout=deleteWorkout;window.deleteAttendance=deleteAttendance;window.deleteStudent=deleteStudent;window.changeUserPassword=changeUserPassword;
 sb.auth.getSession().then(async({data,error})=>{
  if(error){message('Não foi possível validar a sessão. Entre novamente.');return;}
  if(data.session){
