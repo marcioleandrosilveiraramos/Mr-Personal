@@ -370,17 +370,33 @@ function changeDraftExerciseImage(index){
  exercise.image_url=exercise.imageOptions[exercise.imageIndex];
  renderDraftExercises();
 }
+async function searchManualExerciseImagesNow(){
+ if(role!=='admin'){message('Apenas o administrador pode pesquisar imagens.');return;}
+ const name=pendingManualExercise?.name||$('customExercise')?.value.trim()||'';
+ if(name.length<2){message('Digite o nome do exercício antes de pesquisar.');return;}
+ const ex=pendingManualExercise||{name,sets:String($('exerciseSets').value||'3'),repetitions:$('exerciseReps').value.trim()||'10 a 12'};
+ pendingManualExercise={...ex,name,imageOptions:[]};
+ const box=$('manualExerciseImages');
+ if(box){box.style.display='grid';box.innerHTML='<p class="muted" style="grid-column:1/-1">Pesquisando imagens na internet para '+esc(name)+'...</p>';}
+ try{
+  const images=await findAutomaticExerciseImages(name);
+  if(!pendingManualExercise||pendingManualExercise.name!==name)return;
+  pendingManualExercise={...ex,name,imageOptions:images};
+  renderManualExerciseImages();
+  if(!images.length)message('Não encontramos imagens. Tente outro nome ou anexe uma imagem do dispositivo.');
+ }catch(error){message('Não foi possível pesquisar imagens: '+(error.message||'erro desconhecido'));}
+}
 function renderManualExerciseImages(){
  const box=$('manualExerciseImages');if(!box)return;
  if(!pendingManualExercise){box.style.display='none';box.innerHTML='';return;}
  const name=pendingManualExercise.name;
  box.style.display='grid';
- const upload='<div style="grid-column:1/-1;padding:12px;border:1px dashed #9aaa96;border-radius:9px"><b>Adicionar imagem do seu dispositivo</b><br><label class="alt" style="display:inline-block;margin-top:8px;padding:8px;border-radius:7px;cursor:pointer">Anexar imagem<input type="file" accept="image/*" style="display:none" onchange="attachManualExerciseImage(this)"></label></div>';
+ const upload='<div style="grid-column:1/-1;padding:12px;border:1px dashed #9aaa96;border-radius:9px"><b>Imagem do exercício</b><br><button type="button" class="alt" style="margin-top:8px" onclick="searchManualExerciseImagesNow()">Pesquisar imagens na internet</button><br><label class="alt" style="display:inline-block;margin-top:8px;padding:8px;border-radius:7px;cursor:pointer">Anexar imagem do dispositivo<input type="file" accept="image/*" style="display:none" onchange="attachManualExerciseImage(this)"></label></div>';
  if(!pendingManualExercise.imageOptions.length){
   box.innerHTML='<p class="muted" style="grid-column:1/-1">Não encontramos imagens automaticamente para '+esc(name)+'. Você pode anexar uma imagem do seu dispositivo abaixo.</p>'+upload;
   return;
  }
- box.innerHTML='<p class="muted" style="grid-column:1/-1">Imagens de musculação para '+esc(name)+'. Toque na foto desejada para salvar na ficha:</p>'+pendingManualExercise.imageOptions.map((url,i)=>'<button type="button" class="alt" aria-label="Salvar imagem de musculação para '+esc(name)+'" style="padding:6px;border:2px solid #dce5d8;background:#fff;cursor:pointer" onclick="previewManualExerciseImage('+i+')"><img src="'+esc(url)+'" alt="Exemplo de musculação: '+esc(name)+'" loading="lazy" style="width:100%;height:145px;object-fit:contain;border-radius:8px"><small>Salvar esta imagem na ficha</small></button>').join('')+upload+'<p class="muted" style="grid-column:1/-1">Ao selecionar uma imagem, o exercício será adicionado à ficha.</p>';
+ box.innerHTML='<p class="muted" style="grid-column:1/-1">Imagens de musculação para '+esc(name)+'. Toque na foto desejada para salvar na ficha:</p>'+pendingManualExercise.imageOptions.map((url,i)=>'<button type="button" class="alt" aria-label="Salvar imagem de musculação para '+esc(name)+'" style="padding:6px;border:2px solid #dce5d8;background:#fff;cursor:pointer" onclick="selectManualExerciseImage('+i+')"><img src="'+esc(url)+'" alt="Exemplo de musculação: '+esc(name)+'" loading="lazy" style="width:100%;height:145px;object-fit:contain;border-radius:8px"><small>Salvar esta imagem na ficha</small></button>').join('')+upload+'<p class="muted" style="grid-column:1/-1">Ao selecionar uma imagem, o exercício será adicionado à ficha.</p>';
 }
 async function attachManualExerciseImage(input){
  if(role!=='admin'){message('Apenas o administrador pode anexar imagens.');return;}
