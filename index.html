@@ -285,7 +285,29 @@ function exerciseGroup(name){
  return 'Outros';
 }
 function savedExercise(name){return savedExerciseLibrary().find(x=>x.name.toLocaleLowerCase('pt-BR')===String(name).toLocaleLowerCase('pt-BR'))||null;}
-function exerciseImage(name){const i=exerciseImageIndex[name];return i===undefined?(savedExercise(name)?.image_url||''):exerciseImages[i];}
+function exerciseImage(name){
+  const i=exerciseImageIndex[name];
+  if(i!==undefined)return exerciseImages[i];
+  const saved=savedExercise(name);
+  if(saved?.image_url)return saved.image_url;
+  const group=exerciseGroup(name);
+  const groupImageIndex={
+    'Peito':0,
+    'Costas':4,
+    'Ombros':8,
+    'Bíceps':10,
+    'Tríceps':11,
+    'Quadríceps':12,
+    'Posterior de coxa':14,
+    'Glúteos':14,
+    'Panturrilhas':15,
+    'Abdômen':1,
+    'Corpo inteiro':12,
+    'Outros':8
+  };
+  const fallback=groupImageIndex[group];
+  return fallback===undefined?'':exerciseImages[fallback];
+}
 function exerciseInfo(name){const i=exerciseImageIndex[name];return i===undefined?[exerciseGroup(name)==='Outros'?'Exercício salvo no banco':'Grupo muscular não especificado','A definir']:exerciseDetails[i]||['Grupo muscular','Equipamento variável'];}
 let draftExercises=[];
 let editingWorkoutId=null;
