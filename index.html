@@ -313,7 +313,15 @@ async function fileToCompressedDataUrl(file){
 }
 function previewExercise(){
  const name=$('exerciseChoice').value;const img=exerciseImage(name);const info=exerciseInfo(name);
- $('exercisePreview').innerHTML=name?`${img?`<img src="${esc(img)}" alt="Imagem cadastrada para ${esc(name)}">`:'<div style="width:112px;height:100px;border-radius:9px;background:#f1f4ef;display:grid;place-items:center;font-size:28px">📷</div>'}<div><b>${esc(name)}</b><small class="muted">${esc(info[0])}<br>Equipamento: ${esc(info[1])}<br>${img?'Imagem cadastrada para este exercício.':'Nenhuma imagem cadastrada para este exercício.'}</small></div>`:'<span class="muted">Selecione um exercício para ver a demonstração.</span>';
+ const imageActions=role==='admin'&&name&&!$('customExercise')?.value.trim()?`<div style="grid-column:1/-1;margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="alt" onclick="searchSelectedExerciseImages()">Pesquisar imagens na internet</button><button type="button" class="alt" onclick="document.getElementById('selectedExerciseImageFile').click()">Anexar imagem</button><input id="selectedExerciseImageFile" type="file" accept="image/*" style="display:none" onchange="attachCurrentExerciseImage(this)"></div>`:'';
+ $('exercisePreview').innerHTML=name?`${img?`<img src="${esc(img)}" alt="Imagem cadastrada para ${esc(name)}">`:'<div style="width:112px;height:100px;border-radius:9px;background:#f1f4ef;display:grid;place-items:center;font-size:28px">📷</div>'}<div><b>${esc(name)}</b><small class="muted">${esc(info[0])}<br>Equipamento: ${esc(info[1])}<br>${img?'Imagem cadastrada para este exercício.':'Nenhuma imagem cadastrada para este exercício.'}</small></div>${imageActions}`:'<span class="muted">Selecione um exercício para ver a demonstração.</span>';
+}
+function searchSelectedExerciseImages(){
+ if(role!=='admin')return;
+ const name=$('exerciseChoice')?.value||'';
+ if(!name){message('Selecione um exercício primeiro.');return;}
+ pendingManualExercise={name,sets:String($('exerciseSets').value||'3'),repetitions:$('exerciseReps').value.trim()||'10 a 12',imageOptions:[]};
+ searchManualExerciseImagesNow();
 }
 function renderDraftExercises(){
  $('draftExerciseList').innerHTML=draftExercises.length?draftExercises.map((e,i)=>`<div class="exercise-item"><div class="ex-info">${e.image_url?`<img src="${esc(e.image_url)}" alt="${esc(e.name)}">`:'<div style="width:76px;height:70px;border-radius:8px;background:#f1f4ef;display:grid;place-items:center">📷</div>'}<span><b>${i+1}. ${esc(e.name)}</b><br><small>${esc(e.sets)} séries × ${esc(e.repetitions)} repetições</small>${role==='admin'?`<br><label class="alt" style="display:inline-block;margin-top:6px;padding:7px;border-radius:7px;cursor:pointer">${e.image_url?'Trocar imagem':'Anexar imagem'}<input type="file" accept="image/*" style="display:none" onchange="attachDraftExerciseImage(${i},this)"></label>${e.imageOptions?.length>1?`<br><button class="alt" type="button" onclick="changeDraftExerciseImage(${i})">Trocar imagem encontrada</button>`:''}`:''}</span></div>${role==='admin'?`<button class="alt" type="button" onclick="removeDraftExercise(${i})">Remover</button>`:''}</div>`).join(''):'<p class="muted">Nenhum exercício selecionado ainda.</p>';
