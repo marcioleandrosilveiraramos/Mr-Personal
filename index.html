@@ -91,13 +91,34 @@ async function refreshData(){
   ]);
   for(const r of [st,wo,pa,at]) if(r.error) throw r.error;
   students=st.data; workouts=wo.data; payments=pa.data; attendance=at.data;
+  if(role==='aluno'){
+    const {data:selection,error:selectionError}=await sb.from('student_workout_selections').select('workout_id').eq('student_id',currentUser.id).maybeSingle();
+    if(selectionError) throw selectionError;
+    selectedStudentWorkoutId=selection && workouts.some(w=>String(w.id)===String(selection.workout_id)) ? String(selection.workout_id) : null;
+  }
 }
 function renderNav(){
  const a=role==='admin'?['Início','Alunos','Treinos','Financeiro','Frequência','Comunicação']:['Início','Meu treino','Pagamentos','Frequência','Comunicação','Alterar senha'];
  const icons=role==='admin'?['⌂','♙','▤','R$','✓','✉']:['⌂','▤','💰','✓','✉','🔑'];
  $('nav').innerHTML=a.map((x,i)=>`<button class="${x===page?'active':''}" onclick="show('${x}')">${icons[i]} ${x}${x==='Comunicação'&&unreadMessagesCount?'<span class="nav-alert">'+unreadMessagesCount+'</span>':''}</button>`).join('');
 }
-function selectStudentWorkout(id){if(role!=='aluno'){message('Apenas o aluno pode selecionar sua ficha.');return;}selectedStudentWorkoutId=id===null?null:String(id);show('Meu treino');}
+async function selectStudentWorkout(id){
+ if(role!=='aluno'){message('Apenas o aluno pode selecionar sua ficha.');return;}
+ try{
+  if(id===null){
+   const {error}=await sb.from('student_workout_selections').delete().eq('student_id',currentUser.id);
+   if(error)throw error;
+   selectedStudentWorkoutId=null;
+  }else{
+   const workout=workouts.find(w=>String(w.id)===String(id));
+   if(!workout){message('Esta ficha não está disponível para sua conta.');return;}
+   const {error}=await sb.from('student_workout_selections').upsert({student_id:currentUser.id,workout_id:String(id),updated_at:new Date().toISOString()},{onConflict:'student_id'});
+   if(error)throw error;
+   selectedStudentWorkoutId=String(id);
+  }
+  await show('Meu treino');
+ }catch(e){message('Não foi possível salvar sua ficha no Supabase: '+e.message);}
+}
 async function show(p){
  const allowed=role==='admin'?['Início','Alunos','Treinos','Financeiro','Frequência','Comunicação']:['Início','Meu treino','Pagamentos','Frequência','Comunicação','Alterar senha'];
  if(!allowed.includes(p)){message('Você não tem permissão para acessar esta área.');p=role==='admin'?'Início':'Início';}
