@@ -314,19 +314,30 @@ function renderDraftExercises(){
  $('draftExerciseList').innerHTML=draftExercises.length?draftExercises.map((e,i)=>`<div class="exercise-item"><div class="ex-info">${(e.image_url||exerciseImage(e.name))?`<img src="${e.image_url||exerciseImage(e.name)}" alt="${esc(e.name)}">`:'<div style="width:76px;height:70px;border-radius:8px;background:#e5ebe2;display:grid;place-items:center">🏋️</div>'}<span><b>${i+1}. ${esc(e.name)}</b><br><small>${esc(e.sets)} séries × ${esc(e.repetitions)} repetições</small>${e.imageOptions?.length>1?`<br><button class="alt" type="button" onclick="changeDraftExerciseImage(${i})">Trocar imagem</button>`:''}</span></div><button class="alt" type="button" onclick="removeDraftExercise(${i})">Remover</button></div>`).join(''):'<p class="muted">Nenhum exercício selecionado ainda.</p>';
 }
 async function findAutomaticExerciseImages(name){
- const base='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=18&prop=imageinfo&iiprop=url&iiurlwidth=640&format=json&origin=*';
- const searches=[name+' exercise demonstration fitness',name+' exercício academia',name];
+ const base='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=24&prop=imageinfo&iiprop=url&iiurlwidth=640&format=json&origin=*';
+ // Prioriza fotos e ilustrações de execução de exercícios com pesos, máquinas e aparelhos de musculação.
+ const searches=[
+  name+' weight training gym exercise bodybuilding',
+  name+' musculação treino com pesos academia',
+  name+' strength training barbell dumbbell gym',
+  name+' resistance exercise weightlifting'
+ ];
  try{
+  const found=[];
   for(const term of searches){
    const response=await fetch(base+'&gsrsearch='+encodeURIComponent(term));
    if(!response.ok)continue;
    const data=await response.json();
    const pages=Object.values(data.query?.pages||{});
-   const images=[...new Set(pages.map(p=>p.imageinfo?.[0]?.thumburl||p.imageinfo?.[0]?.url).filter(Boolean))];
-   if(images.length)return images;
+   for(const page of pages){
+    const info=page.imageinfo?.[0];
+    const url=info?.thumburl||info?.url;
+    if(url&&!found.includes(url))found.push(url);
+   }
+   if(found.length>=18)break;
   }
- }catch(error){console.warn('Busca automática de imagem:',error);}
- return [];
+  return found.slice(0,18);
+ }catch(error){console.warn('Busca de imagens de musculação:',error);return [];}
 }
 let pendingManualExercise=null,manualImageSearchTimer=null,manualImageSearchRequest=0;
 function searchManualExerciseImages(){
