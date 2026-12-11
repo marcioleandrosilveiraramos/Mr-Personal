@@ -286,27 +286,9 @@ function exerciseGroup(name){
 }
 function savedExercise(name){return savedExerciseLibrary().find(x=>x.name.toLocaleLowerCase('pt-BR')===String(name).toLocaleLowerCase('pt-BR'))||null;}
 function exerciseImage(name){
-  const i=exerciseImageIndex[name];
-  if(i!==undefined)return exerciseImages[i];
+  // Exibe somente imagem vinculada ao exercício exato; sem fallback genérico.
   const saved=savedExercise(name);
-  if(saved?.image_url)return saved.image_url;
-  const group=exerciseGroup(name);
-  const groupImageIndex={
-    'Peito':0,
-    'Costas':4,
-    'Ombros':8,
-    'Bíceps':10,
-    'Tríceps':11,
-    'Quadríceps':12,
-    'Posterior de coxa':14,
-    'Glúteos':14,
-    'Panturrilhas':15,
-    'Abdômen':1,
-    'Corpo inteiro':12,
-    'Outros':8
-  };
-  const fallback=groupImageIndex[group];
-  return fallback===undefined?'':exerciseImages[fallback];
+  return saved?.image_url||'';
 }
 function exerciseInfo(name){const i=exerciseImageIndex[name];return i===undefined?[exerciseGroup(name)==='Outros'?'Exercício salvo no banco':'Grupo muscular não especificado','A definir']:exerciseDetails[i]||['Grupo muscular','Equipamento variável'];}
 let draftExercises=[];
@@ -331,10 +313,15 @@ async function fileToCompressedDataUrl(file){
 }
 function previewExercise(){
  const name=$('exerciseChoice').value;const img=exerciseImage(name);const info=exerciseInfo(name);
- $('exercisePreview').innerHTML=name?`${img?`<img src="${esc(img)}" alt="Demonstração de ${esc(name)}">`:'<div style="width:112px;height:100px;border-radius:9px;background:#e5ebe2;display:grid;place-items:center;font-size:28px">🏋️</div>'}<div><b>${esc(name)}</b><small class="muted">${esc(info[0])}<br>Equipamento: ${esc(info[1])}</small></div>`:'<span class="muted">Selecione um exercício para ver a demonstração.</span>';
+ $('exercisePreview').innerHTML=name?`${img?`<img src="${esc(img)}" alt="Imagem cadastrada para ${esc(name)}">`:'<div style="width:112px;height:100px;border-radius:9px;background:#f1f4ef;display:grid;place-items:center;font-size:28px">📷</div>'}<div><b>${esc(name)}</b><small class="muted">${esc(info[0])}<br>Equipamento: ${esc(info[1])}<br>${img?'Imagem cadastrada para este exercício.':'Nenhuma imagem cadastrada para este exercício.'}</small></div>`:'<span class="muted">Selecione um exercício para ver a demonstração.</span>';
 }
 function renderDraftExercises(){
- $('draftExerciseList').innerHTML=draftExercises.length?draftExercises.map((e,i)=>`<div class="exercise-item"><div class="ex-info">${(e.image_url||exerciseImage(e.name))?`<img src="${e.image_url||exerciseImage(e.name)}" alt="${esc(e.name)}">`:'<div style="width:76px;height:70px;border-radius:8px;background:#e5ebe2;display:grid;place-items:center">🏋️</div>'}<span><b>${i+1}. ${esc(e.name)}</b><br><small>${esc(e.sets)} séries × ${esc(e.repetitions)} repetições</small>${e.imageOptions?.length>1?`<br><button class="alt" type="button" onclick="changeDraftExerciseImage(${i})">Trocar imagem</button>`:''}</span></div><button class="alt" type="button" onclick="removeDraftExercise(${i})">Remover</button></div>`).join(''):'<p class="muted">Nenhum exercício selecionado ainda.</p>';
+ $('draftExerciseList').innerHTML=draftExercises.length?draftExercises.map((e,i)=>`<div class="exercise-item"><div class="ex-info">${e.image_url?`<img src="${esc(e.image_url)}" alt="${esc(e.name)}">`:'<div style="width:76px;height:70px;border-radius:8px;background:#f1f4ef;display:grid;place-items:center">📷</div>'}<span><b>${i+1}. ${esc(e.name)}</b><br><small>${esc(e.sets)} séries × ${esc(e.repetitions)} repetições</small><br><label class="alt" style="display:inline-block;margin-top:6px;padding:7px;border-radius:7px;cursor:pointer">${e.image_url?'Trocar imagem':'Anexar imagem'}<input type="file" accept="image/*" style="display:none" onchange="attachDraftExerciseImage(${i},this)"></label>${e.imageOptions?.length>1?`<br><button class="alt" type="button" onclick="changeDraftExerciseImage(${i})">Trocar imagem encontrada</button>`:''}</span></div><button class="alt" type="button" onclick="removeDraftExercise(${i})">Remover</button></div>`).join(''):'<p class="muted">Nenhum exercício selecionado ainda.</p>';
+}
+async function attachDraftExerciseImage(index,input){
+ const file=input?.files?.[0];if(!file)return;
+ try{const data=await fileToCompressedDataUrl(file);if(!draftExercises[index])return;draftExercises[index].image_url=data;renderDraftExercises();previewExercise();message('Imagem anexada ao exercício. Salve a ficha para guardar a alteração.');}
+ catch(error){message(error.message||'Não foi possível anexar a imagem.');}
 }
 async function findAutomaticExerciseImages(name){
  const queries=[
@@ -420,7 +407,7 @@ async function addExerciseToDraft(){
   if(!images.length)$('manualExerciseImages').innerHTML='<p class="muted">Não foram encontradas imagens para este nome. Tente escrever o exercício com o nome usado na academia, por exemplo: supino reto com barra.</p>';
   return;
  }
- draftExercises.push({name,sets,repetitions,image_url:exerciseImage(name)||null,imageOptions:[],imageIndex:0});
+ draftExercises.push({name,sets,repetitions,image_url:null,imageOptions:[],imageIndex:0});
  previewExercise();renderDraftExercises();
 }
 function previewManualExerciseImage(index){
