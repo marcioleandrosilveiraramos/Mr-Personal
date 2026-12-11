@@ -526,8 +526,8 @@ function addManualExerciseWithoutImage(){
  draftExercises.push({name:ex.name,sets:ex.sets||'3',repetitions:ex.repetitions||'10 a 12',image_url:null,imageOptions:[],imageIndex:0});
  pendingManualExercise=null;$('customExercise').value='';renderManualExerciseImages();previewExercise();renderDraftExercises();
 }
-function removeDraftExercise(i){draftExercises.splice(i,1);renderDraftExercises();}
-function closeWorkoutModal(){$('workoutModal').classList.remove('open');}
+function removeDraftExercise(i){if(role!=='admin'){message('Apenas o administrador pode remover exercícios da ficha.');return;}draftExercises.splice(i,1);renderDraftExercises();}
+function closeWorkoutModal(){if(role!=='admin')return;$('workoutModal').classList.remove('open');}
 async function addWorkout(){
  if(role!=='admin'){message('Apenas o administrador pode criar treinos.');return;}
  if(!students.length){message('Cadastre um aluno antes de criar uma ficha de treino.');return;}
