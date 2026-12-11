@@ -104,12 +104,6 @@ Deno.serve(async (req) => {
         });
       }
 
-      if (uniqueMatches.length > 1) {
-        return json({
-          error: "Existem cadastros com o mesmo primeiro nome. O administrador precisa corrigir os nomes de acesso.",
-        });
-      }
-
       profile = uniqueMatches[0];
     }
 
