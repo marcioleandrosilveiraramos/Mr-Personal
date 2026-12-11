@@ -314,31 +314,27 @@ function renderDraftExercises(){
  $('draftExerciseList').innerHTML=draftExercises.length?draftExercises.map((e,i)=>`<div class="exercise-item"><div class="ex-info">${(e.image_url||exerciseImage(e.name))?`<img src="${e.image_url||exerciseImage(e.name)}" alt="${esc(e.name)}">`:'<div style="width:76px;height:70px;border-radius:8px;background:#e5ebe2;display:grid;place-items:center">🏋️</div>'}<span><b>${i+1}. ${esc(e.name)}</b><br><small>${esc(e.sets)} séries × ${esc(e.repetitions)} repetições</small>${e.imageOptions?.length>1?`<br><button class="alt" type="button" onclick="changeDraftExerciseImage(${i})">Trocar imagem</button>`:''}</span></div><button class="alt" type="button" onclick="removeDraftExercise(${i})">Remover</button></div>`).join(''):'<p class="muted">Nenhum exercício selecionado ainda.</p>';
 }
 async function findAutomaticExerciseImages(name){
- const base='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url&iiurlwidth=640&format=json&origin=*';
- // Busca direcionada a fotos/ilustrações de musculação, evitando imagens genéricas do nome do exercício.
- const searches=[
-  '"'+name+'" bodybuilding exercise gym weight training',
-  '"'+name+'" dumbbell barbell resistance training',
-  name+' gym workout strength training machine weights',
-  name+' musculação academia exercício com pesos halteres barra',
-  name+' weightlifting bodybuilding fitness training'
+ const queries=[
+  name+' bodybuilding exercise gym',
+  name+' weight training exercise',
+  name+' dumbbell barbell gym workout',
+  name+' strength training machine exercise'
  ];
- const found=[];
- try{
-  for(const term of searches){
-   const response=await fetch(base+'&gsrsearch='+encodeURIComponent(term));
+ const results=[];
+ for(const term of queries){
+  try{
+   const url='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(term)+'&gsrnamespace=6&gsrlimit=15&prop=imageinfo&iiprop=url&iiurlwidth=640&format=json&origin=*';
+   const response=await fetch(url);
    if(!response.ok)continue;
    const data=await response.json();
-   const pages=Object.values(data.query?.pages||{});
-   for(const page of pages){
-    const info=page.imageinfo?.[0];
-    const url=info?.thumburl||info?.url;
-    if(url&&!found.includes(url))found.push(url);
+   for(const page of Object.values(data.query?.pages||{})){
+    const info=page.imageinfo?.[0],src=info?.thumburl||info?.url;
+    if(src&&!results.includes(src))results.push(src);
    }
-   if(found.length>=24)break;
-  }
- }catch(error){console.warn('Busca de imagens de musculação:',error);}
- return found.slice(0,24);
+   if(results.length>=18)break;
+  }catch(err){console.warn('Falha ao buscar imagens no Wikimedia Commons',err);}
+ }
+ return results.slice(0,18);
 }
 let pendingManualExercise=null,manualImageSearchTimer=null,manualImageSearchRequest=0;
 function searchManualExerciseImages(){
@@ -389,65 +385,43 @@ async function addExerciseToDraft(){
  const sets=String($('exerciseSets').value||'3');const repetitions=$('exerciseReps').value.trim();
  if(!repetitions){message('Informe as repetições.');return;}
  if(custom){
-  if(!pendingManualExercise||pendingManualExercise.name!==name||!pendingManualExercise.imageOptions?.length){
-   $('exercisePreview').innerHTML='<span class="muted">🔎 Procurando imagens para '+esc(name)+'...</span>';
-   const request=++manualImageSearchRequest;
-   const imageOptions=await findAutomaticExerciseImages(name);
-   if(request!==manualImageSearchRequest||$('customExercise').value.trim()!==name)return;
-   pendingManualExercise={name,imageOptions};
-   renderManualExerciseImages();
+  let images=pendingManualExercise?.name===name?pendingManualExercise.imageOptions:[];
+  if(!images.length){
+   $('manualExerciseImages').style.display='grid';
+   $('manualExerciseImages').innerHTML='<p class="muted">Buscando fotos de musculação...</p>';
+   images=await findAutomaticExerciseImages(name);
   }
+  pendingManualExercise={name,sets,repetitions,imageOptions:images};
+  renderManualExerciseImages();
   $('manualExerciseImages').scrollIntoView({behavior:'smooth',block:'nearest'});
-  if(!pendingManualExercise.imageOptions.length){
-   $('exercisePreview').innerHTML='<span class="muted">Não encontrei miniaturas para este nome. Você pode tentar outra descrição ou adicionar pela lista semiautomática.</span>';
-  }
+  if(!images.length)$('manualExerciseImages').innerHTML='<p class="muted">Não foram encontradas imagens para este nome. Tente escrever o exercício com o nome usado na academia, por exemplo: supino reto com barra.</p>';
   return;
  }
  draftExercises.push({name,sets,repetitions,image_url:exerciseImage(name)||null,imageOptions:[],imageIndex:0});
  previewExercise();renderDraftExercises();
 }
+function selectManualExerciseImage(index){
+ if(!pendingManualExercise)return;
+ const ex=pendingManualExercise,image_url=ex.imageOptions[index];
+ if(!image_url)return;
+ draftExercises.push({name:ex.name,sets:ex.sets||String($('exerciseSets').value||'3'),repetitions:ex.repetitions||$('exerciseReps').value.trim(),image_url,imageOptions:ex.imageOptions,imageIndex:index});
+ pendingManualExercise=null;$('customExercise').value='';renderManualExerciseImages();previewExercise();renderDraftExercises();
+ message('Imagem de musculação adicionada à ficha. Continue incluindo os próximos exercícios.');
+}
 function addManualExerciseWithImageUrl(){
  if(!pendingManualExercise)return;
- const field=$('manualExerciseImageUrl');
- const image_url=String(field?.value||'').trim();
- if(!/^https?:\/\//i.test(image_url)){message('Cole o endereço da imagem usando https:// ou http://.');return;}
+ const field=$('manualExerciseImageUrl'),image_url=String(field?.value||'').trim();
+ if(!/^https?:\/\//i.test(image_url)){message('Cole um endereço de imagem válido.');return;}
  const ex=pendingManualExercise;
- draftExercises.push({name:ex.name,sets:ex.sets,repetitions:ex.repetitions,image_url,imageOptions:[image_url],imageIndex:0});
+ draftExercises.push({name:ex.name,sets:ex.sets||'3',repetitions:ex.repetitions||'10 a 12',image_url,imageOptions:[image_url],imageIndex:0});
  pendingManualExercise=null;$('customExercise').value='';renderManualExerciseImages();previewExercise();renderDraftExercises();
- message('Imagem vinculada ao exercício! A ficha continua aberta para você adicionar os próximos exercícios.');
+ message('Imagem vinculada. Continue montando a ficha.');
 }
 function addManualExerciseWithoutImage(){
  if(!pendingManualExercise)return;
  const ex=pendingManualExercise;
- draftExercises.push({name:ex.name,sets:ex.sets,repetitions:ex.repetitions,image_url:null,imageOptions:[],imageIndex:0});
+ draftExercises.push({name:ex.name,sets:ex.sets||'3',repetitions:ex.repetitions||'10 a 12',image_url:null,imageOptions:[],imageIndex:0});
  pendingManualExercise=null;$('customExercise').value='';renderManualExerciseImages();previewExercise();renderDraftExercises();
- message('Exercício adicionado à ficha sem imagem.');
-}
-function selectManualExerciseImage(index){
- if(!pendingManualExercise)return;
- const ex=pendingManualExercise;const image_url=ex.imageOptions[index];
- draftExercises.push({name:ex.name,sets:ex.sets,repetitions:ex.repetitions,image_url,imageOptions:ex.imageOptions,imageIndex:index});
- pendingManualExercise=null;$('customExercise').value='';renderManualExerciseImages();previewExercise();renderDraftExercises();
- message('Imagem selecionada e exercício adicionado à ficha. Você já pode continuar no aplicativo.');
-}
-async function addExerciseToDraft(){
- const custom=$('customExercise').value.trim();const name=custom||$('exerciseChoice').value;
- if(!name){message('Selecione ou informe um exercício.');return;}
- const sets=String($('exerciseSets').value||'3');const repetitions=$('exerciseReps').value.trim();
- if(!repetitions){message('Informe as repetições.');return;}
- if(custom){
-  $('exercisePreview').innerHTML='<span class="muted">🔎 Procurando imagens para '+esc(name)+'...</span>';
-  const imageOptions=await findAutomaticExerciseImages(name);
-  pendingManualExercise={name,sets,repetitions,imageOptions};
-  renderManualExerciseImages();
-  $('manualExerciseImages').scrollIntoView({behavior:'smooth',block:'nearest'});
-  if(!imageOptions.length){
-   $('exercisePreview').innerHTML='<span class="muted">Não foi possível carregar miniaturas. Use o botão para abrir a pesquisa completa na internet.</span>';
-  }
-  return;
- }
- draftExercises.push({name,sets,repetitions,image_url:exerciseImage(name)||null,imageOptions:[],imageIndex:0});
- previewExercise();renderDraftExercises();
 }
 function removeDraftExercise(i){draftExercises.splice(i,1);renderDraftExercises();}
 function closeWorkoutModal(){$('workoutModal').classList.remove('open');}
