@@ -368,7 +368,7 @@ function renderManualExerciseImages(){
   box.innerHTML='<p class="muted" style="grid-column:1/-1">🔎 Procurando fotos e ilustrações de musculação para '+esc(name)+' (academia, pesos, halteres, barras e máquinas)...</p>';
   return;
  }
- box.innerHTML='<p class="muted" style="grid-column:1/-1">Imagens de musculação para '+esc(name)+'. Toque na foto ou ilustração desejada para salvar na ficha:</p>'+pendingManualExercise.imageOptions.map((url,i)=>'<button type="button" class="alt" aria-label="Salvar imagem de musculação para '+esc(name)+'" style="padding:6px;border:2px solid #dce5d8;background:#fff;cursor:pointer" onclick="selectManualExerciseImage('+i+')"><img src="'+esc(url)+'" alt="Exemplo de musculação: '+esc(name)+'" loading="lazy" style="width:100%;height:145px;object-fit:contain;border-radius:8px"><small>Salvar esta imagem na ficha</small></button>').join('')+'<p class="muted" style="grid-column:1/-1">Ao selecionar, o exercício é adicionado e você continua montando a mesma ficha.</p>';
+ box.innerHTML='<p class="muted" style="grid-column:1/-1">Imagens de musculação para '+esc(name)+'. Toque na foto ou ilustração desejada para salvar na ficha:</p>'+pendingManualExercise.imageOptions.map((url,i)=>'<button type="button" class="alt" aria-label="Salvar imagem de musculação para '+esc(name)+'" style="padding:6px;border:2px solid #dce5d8;background:#fff;cursor:pointer" onclick="previewManualExerciseImage('+i+')"><img src="'+esc(url)+'" alt="Exemplo de musculação: '+esc(name)+'" loading="lazy" style="width:100%;height:145px;object-fit:contain;border-radius:8px"><small>Salvar esta imagem na ficha</small></button>').join('')+'<p class="muted" style="grid-column:1/-1">Ao selecionar, o exercício é adicionado e você continua montando a mesma ficha.</p>';
 }
 function selectManualExerciseImage(index){
  if(!pendingManualExercise)return;
@@ -399,6 +399,17 @@ async function addExerciseToDraft(){
  }
  draftExercises.push({name,sets,repetitions,image_url:exerciseImage(name)||null,imageOptions:[],imageIndex:0});
  previewExercise();renderDraftExercises();
+}
+function previewManualExerciseImage(index){
+ if(!pendingManualExercise)return;
+ const url=pendingManualExercise.imageOptions[index];if(!url)return;
+ const box=$('manualExerciseImages');if(!box)return;
+ const name=pendingManualExercise.name;
+ box.innerHTML='<p class="muted" style="grid-column:1/-1">Pré-visualização da imagem encontrada na internet para '+esc(name)+':</p>'+
+ '<img src="'+esc(url)+'" alt="Imagem de '+esc(name)+'" style="grid-column:1/-1;width:100%;max-height:420px;object-fit:contain;background:#fff;border-radius:10px" referrerpolicy="no-referrer">'+
+ '<button type="button" onclick="selectManualExerciseImage('+index+')" style="grid-column:1/-1">Usar esta imagem e voltar à ficha</button>'+
+ '<button type="button" class="alt" onclick="renderManualExerciseImages()" style="grid-column:1/-1">Voltar aos resultados</button>';
+ box.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function selectManualExerciseImage(index){
  if(!pendingManualExercise)return;
