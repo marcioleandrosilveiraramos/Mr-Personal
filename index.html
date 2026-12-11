@@ -351,16 +351,16 @@ async function findAutomaticExerciseImages(name){
  const results=[];
  for(const term of queries){
   try{
-   const url='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(term)+'&gsrnamespace=6&gsrlimit=15&prop=imageinfo&iiprop=url&iiurlwidth=640&format=json&origin=*';
+   const url='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(term)+'&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url|mime&iiurlwidth=640&format=json&origin=*';
    const response=await fetch(url);
    if(!response.ok)continue;
    const data=await response.json();
    for(const page of Object.values(data.query?.pages||{})){
     const info=page.imageinfo?.[0],src=info?.thumburl||info?.url;
-    if(src&&!results.includes(src))results.push(src);
+    if(info?.mime==='image/jpeg'&&src&&!results.includes(src))results.push(src);
    }
    if(results.length>=18)break;
-  }catch(err){console.warn('Falha ao buscar imagens no Wikimedia Commons',err);}
+  }catch(err){console.warn('Falha ao buscar imagens JPEG no Wikimedia Commons',err);}
  }
  return results.slice(0,18);
 }
