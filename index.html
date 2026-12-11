@@ -329,9 +329,18 @@ function changeDraftExerciseImage(index){
 let pendingManualExercise=null;
 function renderManualExerciseImages(){
  const box=$('manualExerciseImages');if(!box)return;
- if(!pendingManualExercise||!pendingManualExercise.imageOptions.length){box.style.display='none';box.innerHTML='';return;}
+ if(!pendingManualExercise){box.style.display='none';box.innerHTML='';return;}
+ const query=encodeURIComponent(pendingManualExercise.name+' exercício academia');
+ const searchUrl='https://www.google.com/search?tbm=isch&q='+query;
  box.style.display='grid';
- box.innerHTML='<p class="muted" style="grid-column:1/-1">Escolha uma imagem. Ao tocar nela, o exercício será adicionado à ficha e você voltará automaticamente ao formulário.</p>'+pendingManualExercise.imageOptions.map((url,i)=>'<button type="button" class="alt" style="padding:6px;border:2px solid #dce5d8;background:#fff" onclick="selectManualExerciseImage('+i+')"><img src="'+esc(url)+'" alt="Imagem opção '+(i+1)+' de '+esc(pendingManualExercise.name)+'" style="width:100%;height:145px;object-fit:contain;border-radius:8px"><small>Usar esta imagem</small></button>').join('');
+ box.innerHTML='<p class="muted" style="grid-column:1/-1">Resultados encontrados no banco de imagens. Se não aparecerem opções, abra a pesquisa completa na internet:</p><a class="btn" href="'+searchUrl+'" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-align:center;text-decoration:none;padding:11px;margin:4px 0">🌐 Abrir pesquisa de imagens na internet</a>'+pendingManualExercise.imageOptions.map((url,i)=>'<button type="button" class="alt" style="padding:6px;border:2px solid #dce5d8;background:#fff" onclick="selectManualExerciseImage('+i+')"><img src="'+esc(url)+'" alt="Imagem opção '+(i+1)+' de '+esc(pendingManualExercise.name)+'" style="width:100%;height:145px;object-fit:contain;border-radius:8px"><small>Usar esta imagem</small></button>').join('')+'<button type="button" class="alt" style="grid-column:1/-1" onclick="addManualExerciseWithoutImage()">Adicionar exercício sem imagem</button>';
+}
+function addManualExerciseWithoutImage(){
+ if(!pendingManualExercise)return;
+ const ex=pendingManualExercise;
+ draftExercises.push({name:ex.name,sets:ex.sets,repetitions:ex.repetitions,image_url:null,imageOptions:[],imageIndex:0});
+ pendingManualExercise=null;$('customExercise').value='';renderManualExerciseImages();previewExercise();renderDraftExercises();
+ message('Exercício adicionado à ficha sem imagem.');
 }
 function selectManualExerciseImage(index){
  if(!pendingManualExercise)return;
@@ -348,15 +357,12 @@ async function addExerciseToDraft(){
  if(custom){
   $('exercisePreview').innerHTML='<span class="muted">🔎 Procurando imagens para '+esc(name)+'...</span>';
   const imageOptions=await findAutomaticExerciseImages(name);
-  if(imageOptions.length){
-   pendingManualExercise={name,sets,repetitions,imageOptions};
-   renderManualExerciseImages();
-   $('manualExerciseImages').scrollIntoView({behavior:'smooth',block:'nearest'});
-   return;
+  pendingManualExercise={name,sets,repetitions,imageOptions};
+  renderManualExerciseImages();
+  $('manualExerciseImages').scrollIntoView({behavior:'smooth',block:'nearest'});
+  if(!imageOptions.length){
+   $('exercisePreview').innerHTML='<span class="muted">Não foi possível carregar miniaturas. Use o botão para abrir a pesquisa completa na internet.</span>';
   }
-  draftExercises.push({name,sets,repetitions,image_url:null,imageOptions:[],imageIndex:0});
-  $('customExercise').value='';renderManualExerciseImages();previewExercise();renderDraftExercises();
-  message('Não encontrei imagens para esse exercício. Ele foi adicionado sem imagem; você pode continuar no aplicativo.');
   return;
  }
  draftExercises.push({name,sets,repetitions,image_url:exerciseImage(name)||null,imageOptions:[],imageIndex:0});
