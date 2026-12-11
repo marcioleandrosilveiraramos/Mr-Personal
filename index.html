@@ -447,13 +447,39 @@ async function searchManualExerciseImagesNow(){
   if(!images.length)message('Não encontramos imagens. Tente outro nome ou anexe uma imagem do dispositivo.');
  }catch(error){message('Não foi possível pesquisar imagens: '+(error.message||'erro desconhecido'));}
 }
+function openExerciseImageSearch(provider){
+ if(role!=='admin'){message('Apenas o administrador pode pesquisar imagens.');return;}
+ const name=pendingManualExercise?.name||$('customExercise')?.value.trim()||$('exerciseChoice')?.value||'';
+ if(!name){message('Digite ou selecione um exercício antes de pesquisar.');return;}
+ const query=encodeURIComponent(name+' exercício musculação');
+ const url=provider==='bing'?'https://www.bing.com/images/search?q='+query:'https://www.google.com/search?tbm=isch&q='+query;
+ window.open(url,'_blank','noopener,noreferrer');
+}
+function addManualExerciseImageUrl(){
+ if(role!=='admin'){message('Apenas o administrador pode adicionar imagens.');return;}
+ const ex=pendingManualExercise;
+ const field=$('manualExerciseImageUrl');
+ const raw=field?.value.trim()||'';
+ if(!ex){message('Digite ou selecione um exercício primeiro.');return;}
+ if(!raw){message('Cole o endereço da imagem no campo indicado.');return;}
+ let parsed;
+ try{parsed=new URL(raw);}catch(error){message('Endereço inválido. Copie o endereço direto da imagem.');return;}
+ if(parsed.protocol!=='https:'){message('Por segurança, use um endereço de imagem iniciado por https://.');return;}
+ const repetitions=ex.repetitions||$('exerciseReps')?.value.trim()||'10 a 12';
+ const sets=String(ex.sets||$('exerciseSets')?.value||'3');
+ draftExercises.push({name:ex.name,sets,repetitions,image_url:parsed.href,imageOptions:[],imageIndex:0});
+ pendingManualExercise=null;
+ if($('customExercise'))$('customExercise').value='';
+ renderManualExerciseImages();previewExercise();renderDraftExercises();
+ message('Imagem adicionada à ficha. Os exercícios anteriores foram mantidos. Salve a ficha para guardar tudo.');
+}
 function renderManualExerciseImages(){
  const box=$('manualExerciseImages');if(!box)return;
  if(role!=='admin'){box.style.display='none';box.innerHTML='';return;}
  if(!pendingManualExercise){box.style.display='none';box.innerHTML='';return;}
  const name=pendingManualExercise.name;
  box.style.display='grid';
- const upload='<div style="grid-column:1/-1;padding:12px;border:1px dashed #9aaa96;border-radius:9px"><b>Imagem do exercício</b><br><button type="button" class="alt" style="margin-top:8px" onclick="searchManualExerciseImagesNow()">Pesquisar na internet</button><button type="button" class="alt" style="display:inline-block;margin:8px 0 0 6px;padding:8px 12px" onclick="document.getElementById(\'manualExerciseImageFile\').click()">Escolher do computador</button><input id="manualExerciseImageFile" type="file" accept="image/*" style="display:none" onchange="attachManualExerciseImage(this)"></div>';
+ const upload='<div style="grid-column:1/-1;padding:12px;border:1px dashed #9aaa96;border-radius:9px"><b>Buscar imagem na internet</b><br><button type="button" class="alt" style="margin-top:8px" onclick="openExerciseImageSearch(\'google\')">Google Imagens</button><button type="button" class="alt" style="margin:8px 0 0 6px" onclick="openExerciseImageSearch(\'bing\')">Bing Imagens</button><p class="muted" style="margin:8px 0">Na imagem escolhida, use o botão direito e selecione “Copiar endereço da imagem”. Volte ao Mr-personal e cole o endereço abaixo.</p><input id="manualExerciseImageUrl" type="url" placeholder="Cole aqui o endereço da imagem (https://...)" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #ccd6c8;border-radius:8px"><button type="button" class="alt" style="margin-top:8px" onclick="addManualExerciseImageUrl()">Usar imagem copiada e adicionar à ficha</button><hr style="border:0;border-top:1px solid #dce5d8;margin:12px 0"><b>Ou escolher do computador</b><br><button type="button" class="alt" style="margin-top:8px" onclick="document.getElementById(\'manualExerciseImageFile\').click()">Escolher imagem do computador</button><input id="manualExerciseImageFile" type="file" accept="image/*" style="display:none" onchange="attachManualExerciseImage(this)"></div>';
  if(!pendingManualExercise.imageOptions.length){
   box.innerHTML='<p class="muted" style="grid-column:1/-1">Não encontramos imagens automaticamente para '+esc(name)+'. Você pode anexar uma imagem do seu dispositivo abaixo.</p>'+upload;
   return;
