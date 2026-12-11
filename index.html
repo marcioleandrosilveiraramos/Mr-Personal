@@ -339,7 +339,7 @@ function addManualExerciseWithImageUrl(){
  if(!pendingManualExercise)return;
  const field=$('manualExerciseImageUrl');
  const image_url=String(field?.value||'').trim();
- if(!/^https?:\\/\\//i.test(image_url)){message('Cole o endereço da imagem usando https:// ou http://.');return;}
+ if(!/^https?:\/\//i.test(image_url)){message('Cole o endereço da imagem usando https:// ou http://.');return;}
  const ex=pendingManualExercise;
  draftExercises.push({name:ex.name,sets:ex.sets,repetitions:ex.repetitions,image_url,imageOptions:[image_url],imageIndex:0});
  pendingManualExercise=null;$('customExercise').value='';renderManualExerciseImages();previewExercise();renderDraftExercises();
