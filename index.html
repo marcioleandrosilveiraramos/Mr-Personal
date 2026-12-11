@@ -313,14 +313,31 @@ function useExerciseImageUrl(){
  catch(e){message('Informe um endereço válido começando com https:// ou http://.');return;}
  preview.innerHTML='<img src="'+esc(value)+'" alt="Prévia da imagem" style="max-width:180px;max-height:140px;object-fit:contain;border-radius:8px"><p class="muted">Imagem selecionada para o próximo exercício.</p>';
 }
+async function findAutomaticExerciseImage(name){
+ const endpoint='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(name+' exercise fitness')+'&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=640&format=json&origin=*';
+ try{
+  const response=await fetch(endpoint);if(!response.ok)throw new Error('Busca de imagens indisponível.');
+  const data=await response.json();const pages=Object.values(data.query?.pages||{});
+  const page=pages.find(p=>p.imageinfo?.[0]?.thumburl||p.imageinfo?.[0]?.url);
+  return page?.imageinfo?.[0]?.thumburl||page?.imageinfo?.[0]?.url||null;
+ }catch(error){console.warn('Busca automática de imagem:',error);return null;}
+}
 async function addExerciseToDraft(){
  const custom=$('customExercise').value.trim();const name=custom||$('exerciseChoice').value;
  if(!name){message('Selecione ou informe um exercício.');return;}
  const sets=String($('exerciseSets').value||'3');const repetitions=$('exerciseReps').value.trim();
  if(!repetitions){message('Informe as repetições.');return;}
  let image_url=null;const file=$('exerciseImageFile').files[0];const imageLink=$('exerciseImageUrl').value.trim();
- try{if(file)image_url=await fileToCompressedDataUrl(file);else if(imageLink){const url=new URL(imageLink);if(!['http:','https:'].includes(url.protocol))throw new Error('Endereço de imagem inválido.');image_url=url.href;}}catch(e){message(e.message||'Não foi possível usar essa imagem.');return;}
+ try{
+  if(file)image_url=await fileToCompressedDataUrl(file);
+  else if(imageLink){const url=new URL(imageLink);if(!['http:','https:'].includes(url.protocol))throw new Error('Endereço de imagem inválido.');image_url=url.href;}
+  else if(custom){
+   $('exercisePreview').innerHTML='<span class="muted">🔎 Procurando uma imagem para '+esc(name)+'...</span>';
+   image_url=await findAutomaticExerciseImage(name);
+  }
+ }catch(e){message(e.message||'Não foi possível usar essa imagem.');return;}
  draftExercises.push({name,sets,repetitions,image_url});$('customExercise').value='';$('exerciseImageFile').value='';$('exerciseImageUrl').value='';$('exerciseImageUrlPreview').innerHTML='';previewExercise();renderDraftExercises();
+ if(custom&&!image_url)message('Exercício adicionado. Não encontrei uma imagem automática; você ainda pode anexar uma imagem manualmente.');
 }
 function removeDraftExercise(i){draftExercises.splice(i,1);renderDraftExercises();}
 function closeWorkoutModal(){$('workoutModal').classList.remove('open');}
