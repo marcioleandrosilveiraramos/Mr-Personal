@@ -316,9 +316,10 @@ function previewExercise(){
  $('exercisePreview').innerHTML=name?`${img?`<img src="${esc(img)}" alt="Imagem cadastrada para ${esc(name)}">`:'<div style="width:112px;height:100px;border-radius:9px;background:#f1f4ef;display:grid;place-items:center;font-size:28px">📷</div>'}<div><b>${esc(name)}</b><small class="muted">${esc(info[0])}<br>Equipamento: ${esc(info[1])}<br>${img?'Imagem cadastrada para este exercício.':'Nenhuma imagem cadastrada para este exercício.'}</small></div>`:'<span class="muted">Selecione um exercício para ver a demonstração.</span>';
 }
 function renderDraftExercises(){
- $('draftExerciseList').innerHTML=draftExercises.length?draftExercises.map((e,i)=>`<div class="exercise-item"><div class="ex-info">${e.image_url?`<img src="${esc(e.image_url)}" alt="${esc(e.name)}">`:'<div style="width:76px;height:70px;border-radius:8px;background:#f1f4ef;display:grid;place-items:center">📷</div>'}<span><b>${i+1}. ${esc(e.name)}</b><br><small>${esc(e.sets)} séries × ${esc(e.repetitions)} repetições</small><br><label class="alt" style="display:inline-block;margin-top:6px;padding:7px;border-radius:7px;cursor:pointer">${e.image_url?'Trocar imagem':'Anexar imagem'}<input type="file" accept="image/*" style="display:none" onchange="attachDraftExerciseImage(${i},this)"></label>${e.imageOptions?.length>1?`<br><button class="alt" type="button" onclick="changeDraftExerciseImage(${i})">Trocar imagem encontrada</button>`:''}</span></div><button class="alt" type="button" onclick="removeDraftExercise(${i})">Remover</button></div>`).join(''):'<p class="muted">Nenhum exercício selecionado ainda.</p>';
+ $('draftExerciseList').innerHTML=draftExercises.length?draftExercises.map((e,i)=>`<div class="exercise-item"><div class="ex-info">${e.image_url?`<img src="${esc(e.image_url)}" alt="${esc(e.name)}">`:'<div style="width:76px;height:70px;border-radius:8px;background:#f1f4ef;display:grid;place-items:center">📷</div>'}<span><b>${i+1}. ${esc(e.name)}</b><br><small>${esc(e.sets)} séries × ${esc(e.repetitions)} repetições</small>${role==='admin'?`<br><label class="alt" style="display:inline-block;margin-top:6px;padding:7px;border-radius:7px;cursor:pointer">${e.image_url?'Trocar imagem':'Anexar imagem'}<input type="file" accept="image/*" style="display:none" onchange="attachDraftExerciseImage(${i},this)"></label>${e.imageOptions?.length>1?`<br><button class="alt" type="button" onclick="changeDraftExerciseImage(${i})">Trocar imagem encontrada</button>`:''}`:''}</span></div>${role==='admin'?`<button class="alt" type="button" onclick="removeDraftExercise(${i})">Remover</button>`:''}</div>`).join(''):'<p class="muted">Nenhum exercício selecionado ainda.</p>';
 }
 async function attachDraftExerciseImage(index,input){
+ if(role!=='admin'){message('Apenas o administrador pode anexar ou trocar imagens.');return;}
  const file=input?.files?.[0];if(!file)return;
  try{const data=await fileToCompressedDataUrl(file);if(!draftExercises[index])return;draftExercises[index].image_url=data;renderDraftExercises();previewExercise();message('Imagem anexada ao exercício. Salve a ficha para guardar a alteração.');}
  catch(error){message(error.message||'Não foi possível anexar a imagem.');}
@@ -348,6 +349,7 @@ async function findAutomaticExerciseImages(name){
 }
 let pendingManualExercise=null,manualImageSearchTimer=null,manualImageSearchRequest=0;
 function searchManualExerciseImages(){
+ if(role!=='admin')return;
  const name=$('customExercise')?.value.trim()||'';
  clearTimeout(manualImageSearchTimer);
  if(name.length<3){pendingManualExercise=null;renderManualExerciseImages();return;}
@@ -362,6 +364,7 @@ function searchManualExerciseImages(){
  },550);
 }
 function changeDraftExerciseImage(index){
+ if(role!=='admin'){message('Apenas o administrador pode trocar imagens.');return;}
  const exercise=draftExercises[index];if(!exercise||!exercise.imageOptions||exercise.imageOptions.length<2)return;
  exercise.imageIndex=((exercise.imageIndex||0)+1)%exercise.imageOptions.length;
  exercise.image_url=exercise.imageOptions[exercise.imageIndex];
@@ -381,6 +384,7 @@ function renderManualExerciseImages(){
  box.innerHTML='<p class="muted" style="grid-column:1/-1">Imagens de musculação para '+esc(name)+'. Toque na foto ou ilustração desejada para salvar na ficha:</p>'+pendingManualExercise.imageOptions.map((url,i)=>'<button type="button" class="alt" aria-label="Salvar imagem de musculação para '+esc(name)+'" style="padding:6px;border:2px solid #dce5d8;background:#fff;cursor:pointer" onclick="previewManualExerciseImage('+i+')"><img src="'+esc(url)+'" alt="Exemplo de musculação: '+esc(name)+'" loading="lazy" style="width:100%;height:145px;object-fit:contain;border-radius:8px"><small>Salvar esta imagem na ficha</small></button>').join('')+'<p class="muted" style="grid-column:1/-1">Ao selecionar, o exercício é adicionado e você continua montando a mesma ficha.</p>';
 }
 function selectManualExerciseImage(index){
+ if(role!=='admin'){message('Apenas o administrador pode selecionar imagens.');return;}
  if(!pendingManualExercise)return;
  const ex=pendingManualExercise;const image_url=ex.imageOptions[index];
  const repetitions=$('exerciseReps').value.trim();
@@ -390,6 +394,7 @@ function selectManualExerciseImage(index){
  message('Imagem selecionada e exercício adicionado à ficha. Você já pode continuar no aplicativo.');
 }
 async function addExerciseToDraft(){
+ if(role!=='admin'){message('Apenas o administrador pode editar exercícios e imagens.');return;}
  const custom=$('customExercise').value.trim();const name=custom||$('exerciseChoice').value;
  if(!name){message('Selecione ou informe um exercício.');return;}
  const sets=String($('exerciseSets').value||'3');const repetitions=$('exerciseReps').value.trim();
@@ -411,7 +416,7 @@ async function addExerciseToDraft(){
  previewExercise();renderDraftExercises();
 }
 function previewManualExerciseImage(index){
- if(!pendingManualExercise)return;
+ if(role!=='admin'||!pendingManualExercise)return;
  const url=pendingManualExercise.imageOptions[index];if(!url)return;
  const box=$('manualExerciseImages');if(!box)return;
  const name=pendingManualExercise.name;
@@ -430,7 +435,7 @@ function selectManualExerciseImage(index){
  message('Imagem de musculação adicionada à ficha. Continue incluindo os próximos exercícios.');
 }
 function addManualExerciseWithImageUrl(){
- if(!pendingManualExercise)return;
+ if(role!=='admin'||!pendingManualExercise)return;
  const field=$('manualExerciseImageUrl'),image_url=String(field?.value||'').trim();
  if(!/^https?:\/\//i.test(image_url)){message('Cole um endereço de imagem válido.');return;}
  const ex=pendingManualExercise;
@@ -439,7 +444,7 @@ function addManualExerciseWithImageUrl(){
  message('Imagem vinculada. Continue montando a ficha.');
 }
 function addManualExerciseWithoutImage(){
- if(!pendingManualExercise)return;
+ if(role!=='admin'||!pendingManualExercise)return;
  const ex=pendingManualExercise;
  draftExercises.push({name:ex.name,sets:ex.sets||'3',repetitions:ex.repetitions||'10 a 12',image_url:null,imageOptions:[],imageIndex:0});
  pendingManualExercise=null;$('customExercise').value='';renderManualExerciseImages();previewExercise();renderDraftExercises();
