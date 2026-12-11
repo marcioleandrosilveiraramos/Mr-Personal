@@ -314,16 +314,17 @@ function renderDraftExercises(){
  $('draftExerciseList').innerHTML=draftExercises.length?draftExercises.map((e,i)=>`<div class="exercise-item"><div class="ex-info">${(e.image_url||exerciseImage(e.name))?`<img src="${e.image_url||exerciseImage(e.name)}" alt="${esc(e.name)}">`:'<div style="width:76px;height:70px;border-radius:8px;background:#e5ebe2;display:grid;place-items:center">🏋️</div>'}<span><b>${i+1}. ${esc(e.name)}</b><br><small>${esc(e.sets)} séries × ${esc(e.repetitions)} repetições</small>${e.imageOptions?.length>1?`<br><button class="alt" type="button" onclick="changeDraftExerciseImage(${i})">Trocar imagem</button>`:''}</span></div><button class="alt" type="button" onclick="removeDraftExercise(${i})">Remover</button></div>`).join(''):'<p class="muted">Nenhum exercício selecionado ainda.</p>';
 }
 async function findAutomaticExerciseImages(name){
- const base='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=24&prop=imageinfo&iiprop=url&iiurlwidth=640&format=json&origin=*';
- // Prioriza fotos e ilustrações de execução de exercícios com pesos, máquinas e aparelhos de musculação.
+ const base='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url&iiurlwidth=640&format=json&origin=*';
+ // Busca direcionada a fotos/ilustrações de musculação, evitando imagens genéricas do nome do exercício.
  const searches=[
-  name+' weight training gym exercise bodybuilding',
-  name+' musculação treino com pesos academia',
-  name+' strength training barbell dumbbell gym',
-  name+' resistance exercise weightlifting'
+  '"'+name+'" bodybuilding exercise gym weight training',
+  '"'+name+'" dumbbell barbell resistance training',
+  name+' gym workout strength training machine weights',
+  name+' musculação academia exercício com pesos halteres barra',
+  name+' weightlifting bodybuilding fitness training'
  ];
+ const found=[];
  try{
-  const found=[];
   for(const term of searches){
    const response=await fetch(base+'&gsrsearch='+encodeURIComponent(term));
    if(!response.ok)continue;
@@ -334,10 +335,10 @@ async function findAutomaticExerciseImages(name){
     const url=info?.thumburl||info?.url;
     if(url&&!found.includes(url))found.push(url);
    }
-   if(found.length>=18)break;
+   if(found.length>=24)break;
   }
-  return found.slice(0,18);
- }catch(error){console.warn('Busca de imagens de musculação:',error);return [];}
+ }catch(error){console.warn('Busca de imagens de musculação:',error);}
+ return found.slice(0,24);
 }
 let pendingManualExercise=null,manualImageSearchTimer=null,manualImageSearchRequest=0;
 function searchManualExerciseImages(){
@@ -368,10 +369,10 @@ function renderManualExerciseImages(){
  const searchUrl='https://www.google.com/search?tbm=isch&q='+query;
  box.style.display='grid';
  if(!pendingManualExercise.imageOptions.length){
-  box.innerHTML='<p class="muted" style="grid-column:1/-1">🔎 Buscando imagens de '+esc(name)+'... Se a busca não encontrar opções, tente outro nome.</p><a class="btn" href="'+searchUrl+'" target="_blank" rel="noopener noreferrer">Abrir mais imagens na internet</a>';
+  box.innerHTML='<p class="muted" style="grid-column:1/-1">🔎 Procurando fotos e ilustrações de musculação para '+esc(name)+' (academia, pesos, halteres, barras e máquinas)...</p>';
   return;
  }
- box.innerHTML='<p class="muted" style="grid-column:1/-1">Imagens encontradas para '+esc(name)+'. Clique ou toque diretamente na imagem para adicioná-la à ficha:</p>'+pendingManualExercise.imageOptions.map((url,i)=>'<button type="button" class="alt" aria-label="Adicionar '+esc(name)+' com esta imagem" style="padding:6px;border:2px solid #dce5d8;background:#fff;cursor:pointer" onclick="selectManualExerciseImage('+i+')"><img src="'+esc(url)+'" alt="Imagem opção '+(i+1)+' de '+esc(name)+'" loading="lazy" style="width:100%;height:145px;object-fit:contain;border-radius:8px"><small>Adicionar esta imagem à ficha</small></button>').join('')+'<p class="muted" style="grid-column:1/-1">Depois de escolher, você continuará nesta mesma ficha.</p>';
+ box.innerHTML='<p class="muted" style="grid-column:1/-1">Imagens de musculação para '+esc(name)+'. Toque na foto ou ilustração desejada para salvar na ficha:</p>'+pendingManualExercise.imageOptions.map((url,i)=>'<button type="button" class="alt" aria-label="Salvar imagem de musculação para '+esc(name)+'" style="padding:6px;border:2px solid #dce5d8;background:#fff;cursor:pointer" onclick="selectManualExerciseImage('+i+')"><img src="'+esc(url)+'" alt="Exemplo de musculação: '+esc(name)+'" loading="lazy" style="width:100%;height:145px;object-fit:contain;border-radius:8px"><small>Salvar esta imagem na ficha</small></button>').join('')+'<p class="muted" style="grid-column:1/-1">Ao selecionar, o exercício é adicionado e você continua montando a mesma ficha.</p>';
 }
 function selectManualExerciseImage(index){
  if(!pendingManualExercise)return;
