@@ -413,6 +413,7 @@ async function searchManualExerciseImagesNow(){
 }
 function renderManualExerciseImages(){
  const box=$('manualExerciseImages');if(!box)return;
+ if(role!=='admin'){box.style.display='none';box.innerHTML='';return;}
  if(!pendingManualExercise){box.style.display='none';box.innerHTML='';return;}
  const name=pendingManualExercise.name;
  box.style.display='grid';
