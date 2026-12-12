@@ -117,7 +117,7 @@ async function show(p){
   <button type="submit">Criar conta do aluno</button></form></div>
   <div class="box"><h3>Alunos cadastrados (${students.length})</h3><table class="table"><tr><th>Nome</th><th>Usuário</th><th>Perfil</th><th>Ação</th></tr>${students.map(x=>`<tr><td>${esc(x.name||'—')}</td><td><b>${esc(x.username||"—")}</b></td><td>${esc(x.role)}</td><td><button class="alt" type="button" onclick="changeUserPassword('${esc(x.id)}','${esc(x.name||'aluno')}')">Alterar senha</button> <button class="alt" type="button" onclick="deleteStudent('${esc(x.id)}','${esc(x.name||'aluno')}')">Excluir aluno</button></td></tr>`).join('')}</table></div>`;
  }else if(role==='admin'&&p==='Treinos'){
-  $('content').innerHTML=`<div class="box"><h3>Fichas de treino <button onclick="addWorkout()" style="float:right">+ Criar ficha</button></h3><p class="muted">Crie uma ficha e adicione vários exercícios, um por vez.</p>${workouts.map(x=>`<div class="box" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${esc(x.title)}</b><div style="display:flex;gap:6px"><button type="button" onclick="editWorkout('${esc(x.id)}')">Editar ficha</button><button class="alt" type="button" onclick="deleteWorkout('${esc(x.id)}','${esc(x.title)}')">Excluir ficha</button></div></div><div class="muted">Aluno: ${esc(students.find(s=>s.id===x.student_id)?.name||x.student_id)} · ${(x.workout_exercises||[]).length} exercícios</div><p>${esc(x.description||'')}</p>${(x.workout_exercises||[]).map((e,i)=>`<div class="student-exercise">${(e.image_url||exerciseImage(e.name))?`<img src="${e.image_url||exerciseImage(e.name)}" alt="${esc(e.name)}">`:''}<div class="ex-text"><b>${i+1}. ${esc(e.name)}</b><div class="muted">${esc(e.sets||'—')} séries × ${esc(e.repetitions||'—')} repetições</div></div><button class="alt" type="button" onclick="deleteExercise('${esc(e.id)}')">Excluir</button></div>`).join('')||'<p class="muted">Nenhum exercício adicionado.</p>'}</div>`).join('')||'<p>Nenhuma ficha cadastrada.</p>'}</div>`;
+  $('content').innerHTML=`<div class="box"><h3>Fichas de treino <button onclick="addWorkout()" style="float:right">+ Criar ficha</button></h3><p class="muted">Crie uma ficha e adicione vários exercícios, um por vez.</p>${workouts.map(x=>`<div class="box" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${esc(x.title)}</b><div style="display:flex;gap:6px"><button type="button" onclick="editWorkout('${esc(x.id)}')">Editar ficha</button><button class="alt" type="button" onclick="deleteWorkout('${esc(x.id)}','${esc(x.title)}')">Excluir ficha</button></div></div><div class="muted">Aluno: ${esc(students.find(s=>s.id===x.student_id)?.name||x.student_id)} · ${(x.workout_exercises||[]).length} exercícios</div><p>${esc(x.description||'')}</p>${(x.workout_exercises||[]).map((e,i)=>`<div class="student-exercise">${((e.image_url&&!e.image_url.startsWith('data:image/svg+xml'))?e.image_url:exerciseImage(e.name))?`<img src="${e.image_url||exerciseImage(e.name)}" alt="${esc(e.name)}">`:''}<div class="ex-text"><b>${i+1}. ${esc(e.name)}</b><div class="muted">${esc(e.sets||'—')} séries × ${esc(e.repetitions||'—')} repetições</div></div><button class="alt" type="button" onclick="deleteExercise('${esc(e.id)}')">Excluir</button></div>`).join('')||'<p class="muted">Nenhum exercício adicionado.</p>'}</div>`).join('')||'<p>Nenhuma ficha cadastrada.</p>'}</div>`;
  }else if(role==='admin'&&p==='Financeiro'){
   $('content').innerHTML=`<div class="box"><h3>Registrar pagamento manualmente</h3><p class="muted">Somente o administrador pode registrar e alterar pagamentos. O aluno apenas consulta os próprios registros.</p>
   <form id="paymentForm" onsubmit="createPayment(event)"><div class="formgrid">
@@ -137,7 +137,7 @@ async function show(p){
  }else if(role==='aluno'&&p==='Meu treino'){
   const selected=workouts.find(w=>String(w.id)===String(selectedStudentWorkoutId));
   if(selected){
-   $('content').innerHTML=`<div class="box"><button type="button" class="alt" onclick="selectStudentWorkout(null)">← Escolher outra ficha</button><h3>${esc(selected.title||'Minha ficha de treino')}</h3><p>${esc(selected.description||'')}</p><p class="muted">${(selected.workout_exercises||[]).length} exercícios nesta ficha</p>${(selected.workout_exercises||[]).map(e=>`<div class="student-exercise">${(e.image_url||exerciseImage(e.name))?`<img src="${e.image_url||exerciseImage(e.name)}" alt="${esc(e.name)}">`:''}<div class="ex-text"><b>${esc(e.name)}</b><div class="muted">${esc(e.sets||'')} séries × ${esc(e.repetitions||'')} repetições</div><div class="muted">${esc(exerciseInfo(e.name)[0])} · ${esc(exerciseInfo(e.name)[1])}</div></div></div>`).join('')||'<p class="muted">Esta ficha ainda não possui exercícios.</p>'}</div>`;
+   $('content').innerHTML=`<div class="box"><button type="button" class="alt" onclick="selectStudentWorkout(null)">← Escolher outra ficha</button><h3>${esc(selected.title||'Minha ficha de treino')}</h3><p>${esc(selected.description||'')}</p><p class="muted">${(selected.workout_exercises||[]).length} exercícios nesta ficha</p>${(selected.workout_exercises||[]).map(e=>`<div class="student-exercise">${((e.image_url&&!e.image_url.startsWith('data:image/svg+xml'))?e.image_url:exerciseImage(e.name))?`<img src="${e.image_url||exerciseImage(e.name)}" alt="${esc(e.name)}">`:''}<div class="ex-text"><b>${esc(e.name)}</b><div class="muted">${esc(e.sets||'')} séries × ${esc(e.repetitions||'')} repetições</div><div class="muted">${esc(exerciseInfo(e.name)[0])} · ${esc(exerciseInfo(e.name)[1])}</div></div></div>`).join('')||'<p class="muted">Esta ficha ainda não possui exercícios.</p>'}</div>`;
   }else{
    $('content').innerHTML=`<div class="box"><h3>Escolha sua ficha de treino</h3><p class="muted">Selecione a ficha que deseja realizar agora.</p>${workouts.map(x=>`<div class="box" style="margin-top:12px"><h4>${esc(x.title||'Ficha de treino')}</h4><p>${esc(x.description||'')}</p><p class="muted">${(x.workout_exercises||[]).length} exercícios</p><button type="button" onclick="selectStudentWorkout('${esc(x.id)}')">Selecionar esta ficha</button></div>`).join('')||'<p class="muted">Nenhuma ficha disponível. Peça ao administrador para cadastrar uma ficha para você.</p>'}</div>`;
   }
@@ -292,32 +292,45 @@ function exerciseGroup(name){
 }
 function savedExercise(name){return savedExerciseLibrary().find(x=>x.name.toLocaleLowerCase('pt-BR')===String(name).toLocaleLowerCase('pt-BR'))||null;}
 function exerciseIllustration(name){
- const group=exerciseGroup(name);
- const palette={'Peito':'#d96b54','Costas':'#477fa8','Ombros':'#8a70b5','Bíceps':'#c47a38','Tríceps':'#4c9a87','Quadríceps':'#b17b42','Posterior de coxa':'#557da8','Glúteos':'#b45f86','Panturrilhas':'#5b9a70','Abdômen':'#c39a3c','Corpo inteiro':'#647b8d','Outros':'#71806b'};
- const accent=palette[group]||'#71806b';
  const lower=String(name||'').toLocaleLowerCase('pt-BR');
- const hash=[...String(name||'')].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
- const isLeg=/agach|leg press|passada|afundo|panturrilha|extensora|flexora|stiff|terra|step-up|cadeira|nordic/i.test(lower);
- const isFloor=/prancha|flexão|burpee|abdominal|ponte|dead bug|mountain climber/i.test(lower);
- const isCable=/polia|crossover|pulley|puxada|face pull/i.test(lower);
- const isBar=/barra|supino|remada|desenvolvimento|rosca direta/i.test(lower);
- const equipment=isCable?'POLIA':isLeg?'MEMBROS INFERIORES':isFloor?'SOLO':isBar?'BARRA / PESO LIVRE':'PESO LIVRE';
- const pose=isFloor
- ? '<path d="M78 143 L143 143 L188 166 M142 143 L205 143" stroke="#263d35" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="65" cy="137" r="13" fill="#d8a17b"/>'
- : isLeg
- ? '<circle cx="125" cy="43" r="17" fill="#d8a17b"/><path d="M125 62 L125 116 L91 145 L78 184 M125 116 L157 145 L174 184 M125 80 L91 103 L76 91 M125 80 L158 103 L174 91" stroke="#263d35" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
- : '<circle cx="125" cy="43" r="17" fill="#d8a17b"/><path d="M125 62 L125 125 L100 174 M125 125 L150 174 M125 78 L88 108 L70 91 M125 78 L162 108 L180 91" stroke="#263d35" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
- const prop=isCable
- ? '<path d="M202 35 L202 186 M192 35 L212 35 M192 186 L212 186 M202 82 L178 100" stroke="#82918a" stroke-width="5" fill="none"/><path d="M178 100 L162 109" stroke="#82918a" stroke-width="3"/>'
- : '<path d="M48 76 L202 76 M48 64 L48 88 M58 59 L58 93 M192 59 L192 93 M202 64 L202 88" stroke="#82918a" stroke-width="6" stroke-linecap="round" fill="none"/>';
- const muscleY=isLeg?151:isFloor?145:91;
- const muscleX=group==='Costas'||group==='Ombros'?126:group==='Peito'?126:group==='Bíceps'||group==='Tríceps'?89:126;
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 250 240"><rect width="250" height="240" rx="18" fill="#f3f6f1"/><rect x="12" y="12" width="226" height="216" rx="14" fill="#fff" stroke="#dce5d8"/><text x="125" y="28" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="'+accent+'" text-anchor="middle">'+group.toUpperCase()+'</text>'+prop+pose+'<ellipse cx="'+muscleX+'" cy="'+muscleY+'" rx="18" ry="13" fill="'+accent+'" opacity=".85"/><text x="125" y="204" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#263d35" text-anchor="middle">'+equipment+'</text><text x="125" y="219" font-family="Arial,sans-serif" font-size="8" fill="#64736b" text-anchor="middle">ILUSTRAÇÃO ESQUEMÁTICA</text><path d="M'+(28+(hash%10)*3)+' 185 l8 -7 l8 7" stroke="'+accent+'" stroke-width="2" fill="none"/></svg>';
+ let group=exerciseGroup(name);
+ if(group==='Outros'){
+  if(/supino|crucifixo|peck deck|flexão de braços|crossover/.test(lower))group='Peito';
+  else if(/remada|puxada|barra fixa|pulldown|terra|lombar/.test(lower))group='Costas';
+  else if(/desenvolvimento|elevação lateral|elevação frontal|face pull|encolhimento/.test(lower))group='Ombros';
+  else if(/rosca/.test(lower))group='Bíceps';
+  else if(/tríceps|mergulho|extensão de tríceps/.test(lower))group='Tríceps';
+  else if(/agach|leg press|extensora|passada|afundo/.test(lower))group='Quadríceps';
+  else if(/flexora|stiff|nordic|romeno/.test(lower))group='Posterior de coxa';
+  else if(/elevação pélvica|hip thrust|coice|abdutora/.test(lower))group='Glúteos';
+  else if(/panturrilha|gêmeos/.test(lower))group='Panturrilhas';
+  else if(/abdominal|prancha|crunch|infra/.test(lower))group='Abdômen';
+ }
+ const colors={'Peito':'#d96b54','Costas':'#477fa8','Ombros':'#8a70b5','Bíceps':'#c47a38','Tríceps':'#4c9a87','Quadríceps':'#b17b42','Posterior de coxa':'#557da8','Glúteos':'#b45f86','Panturrilhas':'#5b9a70','Abdômen':'#c39a3c','Corpo inteiro':'#647b8d','Outros':'#71806b'};
+ const primary=colors[group]||colors.Outros, secondary='#f0c36a';
+ const regions={
+   'Peito':['<path d="M84 69 Q100 57 119 72 L119 91 Q100 83 84 94Z M131 72 Q150 57 166 69 L166 94 Q149 83 131 91Z"/>',''],
+  'Costas':['','<path d="M80 67 Q101 54 125 70 Q149 54 170 67 L158 118 L125 132 L92 118Z"/>'],
+  'Ombros':['<circle cx="82" cy="70" r="13"/><circle cx="168" cy="70" r="13"/>','<circle cx="82" cy="70" r="13"/><circle cx="168" cy="70" r="13"/>'],
+  'Bíceps':['<path d="M72 76 Q62 91 72 111 L85 107 Q91 88 82 76Z M168 76 Q159 88 165 107 L178 111 Q188 91 178 76Z"/>',''],
+  'Tríceps':['','<path d="M70 76 Q60 91 70 113 L86 109 Q92 88 82 75Z M168 75 Q158 88 164 109 L180 113 Q190 91 180 76Z"/>'],
+  'Quadríceps':['<path d="M98 133 L119 133 L115 181 L99 181Z M131 133 L152 133 L151 181 L135 181Z"/>',''],
+  'Posterior de coxa':['','<path d="M97 132 L119 132 L115 183 L98 183Z M131 132 L153 132 L152 183 L135 183Z"/>'],
+  'Glúteos':['<path d="M99 111 Q125 101 151 111 L151 137 Q125 148 99 137Z"/>','<path d="M98 111 Q125 100 152 111 L152 139 Q125 149 98 139Z"/>'],
+  'Panturrilhas':['','<path d="M99 181 L115 181 L111 216 L98 216Z M135 181 L152 181 L152 216 L139 216Z"/>'],
+  'Abdômen':['<rect x="111" y="91" width="28" height="39" rx="10"/>',''],
+  'Corpo inteiro':['<path d="M83 67 Q125 48 167 67 L158 126 L151 183 L139 216 L111 216 L99 183 L92 126Z"/>','<path d="M83 67 Q125 48 167 67 L158 126 L151 183 L139 216 L111 216 L99 183 L92 126Z"/>'],
+  'Outros':['<circle cx="125" cy="112" r="18"/>','<circle cx="125" cy="112" r="18"/>']
+ };
+ const active=regions[group]||regions.Outros;
+ const figure=(back)=>'<circle cx="125" cy="42" r="16" fill="#e6b995" stroke="#34443d" stroke-width="2"/><path d="M105 61 Q125 54 145 61 L158 121 L149 137 L145 178 L155 215 L137 218 L125 184 L113 218 L95 215 L105 178 L101 137 L92 121Z" fill="#e7ece7" stroke="#34443d" stroke-width="3" stroke-linejoin="round"/><path d="M101 68 L77 78 L60 122 L72 128 L91 99 M149 68 L173 78 L190 122 L178 128 L159 99" fill="none" stroke="#34443d" stroke-width="11" stroke-linecap="round"/><path d="M108 215 L105 229 M142 215 L145 229" stroke="#34443d" stroke-width="5" stroke-linecap="round"/><g fill="'+primary+'" stroke="#fff" stroke-width="1.5" opacity=".95">'+active[back?1:0]+'</g>';
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="420" height="270" viewBox="0 0 420 270"><rect width="420" height="270" rx="18" fill="#f3f6f1"/><rect x="10" y="10" width="400" height="250" rx="14" fill="#fff" stroke="#dce5d8"/><text x="105" y="29" font-family="Arial" font-size="11" font-weight="700" fill="#59685f" text-anchor="middle">VISTA FRONTAL</text><text x="315" y="29" font-family="Arial" font-size="11" font-weight="700" fill="#59685f" text-anchor="middle">VISTA POSTERIOR</text><g transform="translate(0 5) scale(.82 .98)">'+figure(false)+'</g><g transform="translate(210 5) scale(.82 .98)">'+figure(true)+'</g><rect x="18" y="235" width="10" height="10" rx="3" fill="'+primary+'"/><text x="34" y="244" font-family="Arial" font-size="10" fill="#263d35">Músculo principal: '+group+'</text><text x="401" y="244" font-family="Arial" font-size="9" fill="#68766e" text-anchor="end">Mapa anatômico ilustrativo</text></svg>';
  return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
 }
 function exerciseImage(name){
  const saved=savedExercise(name);
- return saved?.image_url||exerciseIllustration(name);
+ if(saved?.image_url&&!saved.image_url.startsWith('data:image/svg+xml'))return saved.image_url;
+ return exerciseIllustration(name);
 }
 function exerciseInfo(name){const i=exerciseImageIndex[name];return i===undefined?[exerciseGroup(name)==='Outros'?'Exercício salvo no banco':'Grupo muscular não especificado','A definir']:exerciseDetails[i]||['Grupo muscular','Equipamento variável'];}
 let draftExercises=[];
