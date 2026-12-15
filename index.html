@@ -565,7 +565,7 @@ function previewExercise(){
  const img=savedAI||exerciseImage(name);const info=exerciseInfo(name);
  const uploadControl=$('selectedExerciseUploadControl');if(uploadControl)uploadControl.style.display=role==='admin'?'block':'none';
  const imageActions=role==='admin'&&name?'<div style="grid-column:1/-1;margin-top:10px"><button type="button" class="alt" onclick="searchSelectedExerciseImages()">Pesquisar imagens na internet</button></div>':'';
- $('exercisePreview').innerHTML=name?$`${img?`<img src="${esc(img)}" alt="Imagem cadastrada para ${esc(name)}">`:'<div style="width:112px;height:100px;border-radius:9px;background:#f1f4ef;display:grid;place-items:center;font-size:28px">📷</div>'}<div><b>${esc(name)}</b><small class="muted">${esc(info[0])}<br>Equipamento: ${esc(info[1])}<br>${img?(savedAI?'Imagem gerada com IA e salva no semiautomático.':'Imagem de referência do exercício.'):'Nenhuma imagem cadastrada para este exercício.'}</small></div>${imageActions}`:'<span class="muted">Selecione um exercício para ver a demonstração.</span>';
+ $('exercisePreview').innerHTML=name?`${img?`<img src="${esc(img)}" alt="Imagem cadastrada para ${esc(name)}">`:'<div style="width:112px;height:100px;border-radius:9px;background:#f1f4ef;display:grid;place-items:center;font-size:28px">📷</div>'}<div><b>${esc(name)}</b><small class="muted">${esc(info[0])}<br>Equipamento: ${esc(info[1])}<br>${img?(savedAI?'Imagem gerada com IA e salva no semiautomático.':'Imagem de referência do exercício.'):'Nenhuma imagem cadastrada para este exercício.'}</small></div>${imageActions}`:'<span class="muted">Selecione um exercício para ver a demonstração.</span>';
 }
 async function generateExerciseImage(){
  if(role!=='admin'){message('Apenas o administrador pode gerar imagens.');return;}
