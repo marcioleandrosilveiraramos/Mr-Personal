@@ -2,8 +2,22 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "mrpersonal",
   "compatibility_date": "2026-12-09",
+  "preview_urls": true,
   "assets": {
     "directory": "./",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "previews": {
+    "ai": {
+      "binding": "AI"
+    }
+  },
+  "main": "./worker.js",
+  "ai": {
+    "binding": "AI"
   }
 }
