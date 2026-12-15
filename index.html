@@ -674,6 +674,25 @@ function chooseSelectedExerciseImage(){
  if(!name){message('Selecione ou digite um exercício antes de escolher a imagem.');return;}
  $('selectedExerciseImageFile')?.click();
 }
+function renderDraftExercises(){
+ const container=$('draftExerciseList');
+ if(!container)return;
+ if(!Array.isArray(draftExercises)||!draftExercises.length){
+  container.innerHTML='<p class="muted">Nenhum exercício selecionado ainda.</p>';
+  return;
+ }
+ container.innerHTML=draftExercises.map((exercise,index)=>{
+  const name=String(exercise.name||'Exercício');
+  const image=exercise.image_url||exerciseDisplayImage(exercise);
+  return `<div class="exercise-item">
+   <div class="ex-info">
+    ${image?`<img src="${esc(image)}" alt="Imagem de ${esc(name)}">`:'<div style="width:76px;height:70px;border-radius:8px;background:#f1f4ef;display:grid;place-items:center">🏋️</div>'}
+    <div><b>${index+1}. ${esc(name)}</b><div class="muted">${esc(exercise.sets||'3')} séries × ${esc(exercise.repetitions||'10 a 12')} repetições</div></div>
+   </div>
+   <button class="alt" type="button" onclick="removeDraftExercise(${index})">Remover</button>
+  </div>`;
+ }).join('');
+}
 async function addExerciseToDraft(){
  if(role!=='admin'){message('Apenas o administrador pode montar fichas.');return;}
  const custom=$('exerciseChoice')?.value.trim()||'';
