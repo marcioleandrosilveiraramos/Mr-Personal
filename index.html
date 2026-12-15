@@ -590,7 +590,7 @@ async function generateExerciseImage(buttonId='generateExerciseImageButton'){
   const response=await fetch('/api/generate-exercise-image',{
    method:'POST',
    headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},
-   body:JSON.stringify({name,muscleGroup:$('muscleGroup')?.value||'Não informado'})
+   body:JSON.stringify({name,muscleGroup:(()=>{const selected=$('muscleGroup')?.value||'Todos';return selected==='Todos'?(exerciseGroup(name)||'Outros'):selected;})()})
   });
   const result=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(result.error||'Não foi possível gerar a imagem.');
