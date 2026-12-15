@@ -591,7 +591,8 @@ async function generateExerciseImage(buttonId='generateExerciseImageButton'){
   const result=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(result.error||'Não foi possível gerar a imagem.');
   const image_url=(await compressGeneratedImage(result.dataURI))+'#mrpersonal-ai-generated';
-  const muscleGroup=$('muscleGroup')?.value||'Outros';
+  const selectedGroup=$('muscleGroup')?.value||'Outros';
+ const muscleGroup=selectedGroup==='Todos'?(exerciseGroup(name)||'Outros'):selectedGroup;
   await saveExerciseAsset(name,muscleGroup,image_url);
   const repetitions=$('exerciseReps')?.value.trim()||'10 a 12';
   const sets=String($('exerciseSets')?.value||'3');
