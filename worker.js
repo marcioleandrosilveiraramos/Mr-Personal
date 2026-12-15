@@ -47,8 +47,8 @@ export default {
         const group = String(body?.muscleGroup || "").trim().replace(/[<>\r\n]/g, " ").slice(0, 80);
         if (name.length < 2) return json({ error: "Informe o nome do exercício." }, 400);
 
-        const prompt = "Create a clear, accurate fitness exercise reference illustration for the exercise named: " +
-          name + ". Target muscle group: " + group + ". Show one adult athlete performing the exercise with correct, safe body mechanics, anatomically plausible proportions, full body visible, appropriate gym equipment, neutral light background, professional sports-science instructional illustration, realistic human anatomy, clean composition. No text, no labels, no logos, no watermark, no collage, no extra limbs.";
+        const prompt = "Create a premium photorealistic 3D-rendered fitness exercise demonstration for the exercise named: " +
+          name + ". Target muscle group: " + group + ". Show one realistic adult human athlete performing the exact exercise with correct, safe biomechanics. The subject must look like a lifelike human being, not a toy, mannequin, action figure, plastic doll, cartoon, stylized character, or simplified anatomy model. Natural realistic skin texture, lifelike face and hands, anatomically accurate muscles and proportions, realistic clothing, physically accurate lighting and shadows, detailed real gym equipment, professional high-end 3D character rendering, clear full-body view and camera angle that makes the movement easy to understand. Use a subtle clean gym background. No text, no labels, no logos, no watermark, no collage, no extra limbs, no distorted hands, no exaggerated muscles.";
         const generated = await env.AI.run(MODEL, { prompt, steps: 4 });
         if (!generated?.image) return json({ error: "O serviço de IA não retornou uma imagem." }, 502);
         return json({ dataURI: "data:image/jpeg;charset=utf-8;base64," + generated.image });
