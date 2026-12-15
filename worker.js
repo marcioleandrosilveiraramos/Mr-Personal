@@ -62,15 +62,17 @@ export default {
               "Use the correct equipment, body position, grip, joint angles and movement mechanics for that exact exercise."
             ].join(" ");
         const prompt = [
-          "Create a highly realistic, anatomically accurate 3D sports-science instructional render for a professional personal-training exercise library.",
+          "Create a premium photorealistic 3D exercise demonstration image for a professional personal-training app. It must look like a high-end physically based 3D render of a real adult athlete, not a drawing, toy, plastic mannequin or game character.",
           "EXERCISE: " + name + ".",
           "TARGET MUSCLE GROUP: " + (group || "Not specified") + ".",
           exerciseTechnique,
-          "ANATOMY: realistic adult human musculoskeletal proportions, correct bone and joint alignment, natural muscle insertions and muscle volumes, two arms and two legs only, anatomically correct hands and fingers. No exaggerated bodybuilding anatomy.",
-          "MUSCLE EMPHASIS: subtly highlight only the specified target muscle group (" + (group || "the primary muscle used") + ") with a restrained translucent red overlay that follows the real muscle shape. Keep the rest of the body natural. Do not place a red patch on the wrong area.",
-          "CAMERA: clear three-quarter side view at a useful instructional angle, show the whole athlete, bench and complete barbell without cropping. Single athlete, single exercise moment, neutral uncluttered gym background.",
-          "STYLE: premium realistic 3D anatomical fitness manual, lifelike human proportions, accurate equipment geometry, crisp detail, soft studio lighting.",
-          "STRICTLY AVOID: wrong exercise, wrong bench angle, dumbbells, cables, extra bars, extra limbs, missing fingers, fused hands, twisted wrists, broken elbows, impossible joint angles, floating equipment, distorted chest, oversized muscles, cartoon style, text, labels, arrows, watermark, collage, multiple panels."
+          "REALISM AND ANATOMY: lifelike adult human proportions; realistic skin with subtle pores and natural tonal variation; believable facial features; naturally defined muscles beneath the skin; realistic tendons and joint transitions; anatomically plausible muscle volume and insertions; correct shoulder, hip, knee, wrist and ankle alignment; natural posture and balance. Athletic but ordinary human physique, never exaggerated bodybuilding proportions. Exactly two arms, two legs, two hands and anatomically correct fingers.",
+          "BIOMECHANICS: show a physically possible position during the named exercise, with believable center of gravity, stable points of contact, correct grip and realistic equipment interaction. No impossible joint ranges, no floating body parts and no equipment passing through the body.",
+          "MUSCLE EMPHASIS: subtly highlight only the specified target muscle group (" + (group || "the primary muscle used") + ") with a restrained translucent red anatomical overlay that follows the actual muscle contours and placement. Keep all other anatomy natural and uncolored; never highlight an unrelated body part.",
+          "MATERIALS AND LIGHTING: physically based rendering, detailed natural skin and fabric materials, realistic metal and rubber equipment, soft directional studio lighting, natural contact shadows, ambient occlusion, subtle depth and crisp high-resolution details. Avoid glossy plastic skin.",
+          "CAMERA AND COMPOSITION: clear three-quarter side view at an instructional angle; show the complete athlete and all essential equipment with nothing cropped. One athlete, one exercise moment, clean professional gym setting, neutral background with enough contrast to read the movement clearly.",
+          "VISUAL QUALITY: premium photorealistic 3D sports-science manual, lifelike human subject, accurate equipment geometry, clean professional fitness editorial presentation.",
+          "STRICTLY AVOID: wrong exercise or equipment, incorrect technique, exaggerated muscles, plastic or wax skin, mannequin appearance, cartoon or anime style, game-like CGI, extra or missing limbs, extra fingers, fused hands, twisted wrists, broken joints, impossible angles, floating or intersecting equipment, incorrect muscle highlight, text, labels, arrows, watermark, collage, multiple panels."
         ].join(" ");
         const form = new FormData();
         form.append("prompt", prompt);
