@@ -297,13 +297,14 @@ function savedExerciseLibrary(){
  });
  return [...found.values()].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
 }
-async function saveExerciseAsset(name,muscleGroup,imageUrl){
- if(role!=='admin')throw new Error('Apenas o administrador pode salvar imagens no catálogo.');
+async function saveExerciseAsset(name,muscleGroup,imageUrl=null){
+ if(role!=='admin')throw new Error('Apenas o administrador pode salvar exercícios no catálogo.');
  const cleanName=String(name||'').trim(), group=String(muscleGroup||'Outros').trim();
- if(!cleanName||!imageUrl)return;
- const row={exercise_name:cleanName,muscle_group:group,image_url:imageUrl};
+ if(!cleanName)return;
+ const previous=(exerciseAssets||[]).find(x=>String(x.exercise_name||'').toLocaleLowerCase('pt-BR')===cleanName.toLocaleLowerCase('pt-BR'));
+ const row={exercise_name:cleanName,muscle_group:group,image_url:imageUrl||previous?.image_url||null};
  const {data,error}=await sb.from('exercise_assets').upsert(row,{onConflict:'exercise_name'}).select().single();
- if(error)throw new Error('Imagem gerada, mas não foi possível atualizar o catálogo permanente. Verifique se a tabela exercise_assets foi criada no Supabase. '+error.message);
+ if(error)throw new Error('Não foi possível salvar o exercício no catálogo permanente. A configuração do catálogo no Supabase pode estar pendente. '+error.message);
  exerciseAssets=[...(exerciseAssets||[]).filter(x=>String(x.exercise_name).toLocaleLowerCase('pt-BR')!==cleanName.toLocaleLowerCase('pt-BR')),data||row];
 }
 function exerciseGroup(name){
@@ -759,35 +760,26 @@ async function attachManualExerciseImage(input){
  try{
   const image_url=await fileToCompressedDataUrl(file);if(!pendingManualExercise)return;
   const ex=pendingManualExercise;
+  await saveExerciseAsset(ex.name,$('muscleGroup').value||'Outros',image_url);
   draftExercises.push({name:ex.name,sets:ex.sets||String($('exerciseSets').value||'3'),repetitions:ex.repetitions||$('exerciseReps').value.trim()||'10 a 12',image_url,imageOptions:[],imageIndex:0});
-  pendingManualExercise=null;$('customExercise').value='';renderManualExerciseImages();previewExercise();renderDraftExercises();
-  message('Exercício manual com imagem adicionado. Salve a ficha para incluí-lo no semiautomático.');
+  pendingManualExercise=null;$('customExercise').value='';renderManualExerciseImages();filterExerciseOptions();previewExercise();renderDraftExercises();
+  message('Exercício e imagem salvos no semiautomático e adicionados à ficha.');
  }catch(error){message(error.message||'Não foi possível anexar a imagem.');}
+}catch(error){message(error.message||'Não foi possível anexar a imagem.');}
 }
-function selectManualExerciseImage(index){
+async function selectManualExerciseImage(index){
  if(role!=='admin'){message('Apenas o administrador pode selecionar imagens.');return;}
  if(!pendingManualExercise)return;
  const ex=pendingManualExercise;const image_url=ex.imageOptions[index];
  const repetitions=$('exerciseReps').value.trim();
  if(!repetitions){message('Informe as repetições antes de adicionar o exercício.');return;}
- draftExercises.push({name:ex.name,sets:String($('exerciseSets').value||'3'),repetitions,image_url,imageOptions:ex.imageOptions,imageIndex:index});
- pendingManualExercise=null;$('customExercise').value='';renderManualExerciseImages();previewExercise();renderDraftExercises();
- message('Imagem selecionada e exercício adicionado à ficha. Você já pode continuar no aplicativo.');
+ try{
+  await saveExerciseAsset(ex.name,$('muscleGroup').value||'Outros',image_url);
+  draftExercises.push({name:ex.name,sets:String($('exerciseSets').value||'3'),repetitions,image_url,imageOptions:ex.imageOptions,imageIndex:index});
+  pendingManualExercise=null;$('customExercise').value='';renderManualExerciseImages();filterExerciseOptions();previewExercise();renderDraftExercises();
+  message('Exercício e imagem salvos no semiautomático e adicionados à ficha.');
+ }catch(error){message(error.message||'Não foi possível salvar o exercício no semiautomático.');}
 }
-async function addExerciseToDraft(){
- if(role!=='admin'){message('Apenas o administrador pode editar exercícios e imagens.');return;}
- const custom=$('customExercise').value.trim();const name=custom||$('exerciseChoice').value;
- if(!name){message('Selecione ou informe um exercício.');return;}
- const sets=String($('exerciseSets').value||'3');const repetitions=$('exerciseReps').value.trim();
- if(!repetitions){message('Informe as repetições.');return;}
- if(custom){
-  const image_url=exerciseImage(name);
-  draftExercises.push({name,sets,repetitions,image_url,imageOptions:[],imageIndex:0});
-  $('customExercise').value='';pendingManualExercise=null;renderManualExerciseImages();
-  previewExercise();renderDraftExercises();
-  message('Imagem de referência associada quando disponível. Salve a ficha para guardar.');
-  return;
- }
  const saved=savedExercise(name);
  const savedAI=String(saved?.image_url||'').includes('#mrpersonal-ai-generated')?saved.image_url:null;
  draftExercises.push({name,sets,repetitions,image_url:savedAI||exerciseImage(name),imageOptions:[],imageIndex:0});
