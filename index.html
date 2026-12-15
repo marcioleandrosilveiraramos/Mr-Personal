@@ -118,7 +118,7 @@ async function show(p){
   <button type="submit">Criar conta do aluno</button></form></div>
   <div class="box"><h3>Alunos cadastrados (${students.length})</h3><table class="table"><tr><th>Nome</th><th>Usuário</th><th>Perfil</th><th>Ação</th></tr>${students.map(x=>`<tr><td>${esc(x.name||'—')}</td><td><b>${esc(x.username||"—")}</b></td><td>${esc(x.role)}</td><td><button class="alt" type="button" onclick="changeUserPassword('${esc(x.id)}','${esc(x.name||'aluno')}')">Alterar senha</button> <button class="alt" type="button" onclick="deleteStudent('${esc(x.id)}','${esc(x.name||'aluno')}')">Excluir aluno</button></td></tr>`).join('')}</table></div>`;
  }else if(role==='admin'&&p==='Treinos'){
-  $('content').innerHTML=`<div class="box"><h3>Fichas de treino <button onclick="addWorkout()" style="float:right">+ Criar ficha</button></h3><p class="muted">Crie uma ficha e adicione vários exercícios, um por vez.</p>${workouts.map(x=>`<div class="box" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${esc(x.title)}</b><div style="display:flex;gap:6px"><button type="button" onclick="editWorkout('${esc(x.id)}')">Editar ficha</button><button class="alt" type="button" onclick="deleteWorkout('${esc(x.id)}','${esc(x.title)}')">Excluir ficha</button></div></div><div class="muted">Aluno: ${esc(students.find(s=>s.id===x.student_id)?.name||x.student_id)} · ${(x.workout_exercises||[]).length} exercícios</div><p>${esc(x.description||'')}</p>${(x.workout_exercises||[]).map((e,i)=>`<div class="student-exercise">${exerciseImage(e.name)?`<img src="${exerciseImage(e.name)}" alt="${esc(e.name)}">`:''}<div class="ex-text"><b>${i+1}. ${esc(e.name)}</b><div class="muted">${esc(e.sets||'—')} séries × ${esc(e.repetitions||'—')} repetições</div></div><button class="alt" type="button" onclick="deleteExercise('${esc(e.id)}')">Excluir</button></div>`).join('')||'<p class="muted">Nenhum exercício adicionado.</p>'}</div>`).join('')||'<p>Nenhuma ficha cadastrada.</p>'}</div>`;
+  $('content').innerHTML=`<div class="box"><h3>Fichas de treino <button onclick="addWorkout()" style="float:right">+ Criar ficha</button></h3><p class="muted">Crie uma ficha e adicione vários exercícios, um por vez.</p>${workouts.map(x=>`<div class="box" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${esc(x.title)}</b><div style="display:flex;gap:6px"><button type="button" onclick="editWorkout('${esc(x.id)}')">Editar ficha</button><button class="alt" type="button" onclick="deleteWorkout('${esc(x.id)}','${esc(x.title)}')">Excluir ficha</button></div></div><div class="muted">Aluno: ${esc(students.find(s=>s.id===x.student_id)?.name||x.student_id)} · ${(x.workout_exercises||[]).length} exercícios</div><p>${esc(x.description||'')}</p>${(x.workout_exercises||[]).map((e,i)=>`<div class="student-exercise">${exerciseDisplayImage(e)?`<img src="${exerciseDisplayImage(e)}" alt="${esc(e.name)}">`:''}<div class="ex-text"><b>${i+1}. ${esc(e.name)}</b><div class="muted">${esc(e.sets||'—')} séries × ${esc(e.repetitions||'—')} repetições</div></div><button class="alt" type="button" onclick="deleteExercise('${esc(e.id)}')">Excluir</button></div>`).join('')||'<p class="muted">Nenhum exercício adicionado.</p>'}</div>`).join('')||'<p>Nenhuma ficha cadastrada.</p>'}</div>`;
  }else if(role==='admin'&&p==='Financeiro'){
   $('content').innerHTML=`<div class="box"><h3>Registrar pagamento manualmente</h3><p class="muted">Somente o administrador pode registrar e alterar pagamentos. O aluno apenas consulta os próprios registros.</p>
   <form id="paymentForm" onsubmit="createPayment(event)"><div class="formgrid">
@@ -513,6 +513,10 @@ function exerciseReferenceImage(name){
 function exerciseImage(name){
  return exerciseReferenceImage(name)||null;
 }
+function exerciseDisplayImage(exercise){
+ const saved=String(exercise?.image_url||'');
+ return saved.includes('#mrpersonal-ai-generated')?saved.split('#')[0]:exerciseImage(exercise?.name);
+}
 function exerciseInfo(name){const i=exerciseImageIndex[name];return i===undefined?[exerciseGroup(name)==='Outros'?'Exercício salvo no banco':'Grupo muscular não especificado','A definir']:exerciseDetails[i]||['Grupo muscular','Equipamento variável'];}
 let draftExercises=[];
 let editingWorkoutId=null;
@@ -560,7 +564,7 @@ async function generateExerciseImage(){
   const image_url=await compressGeneratedImage(result.dataURI);
   const repetitions=$('exerciseReps')?.value.trim()||'10 a 12';
   const sets=String($('exerciseSets')?.value||'3');
-  draftExercises.push({name,sets,repetitions,image_url,imageOptions:[],imageIndex:0});
+  draftExercises.push({name,sets,repetitions,image_url:image_url+'#mrpersonal-ai-generated',imageOptions:[],imageIndex:0});
   if(custom){$('customExercise').value='';pendingManualExercise=null;renderManualExerciseImages();}
   previewExercise();renderDraftExercises();
   message('Imagem gerada e adicionada à ficha. Salve a ficha para guardar o exercício.');
@@ -593,7 +597,7 @@ function searchSelectedExerciseImages(){
  searchManualExerciseImagesNow();
 }
 function renderDraftExercises(){
- $('draftExerciseList').innerHTML=draftExercises.length?draftExercises.map((e,i)=>`<div class="exercise-item"><div class="ex-info">${e.image_url?`<img src="${esc(e.image_url)}" alt="${esc(e.name)}">`:'<div style="width:76px;height:70px;border-radius:8px;background:#f1f4ef;display:grid;place-items:center">📷</div>'}<span><b>${i+1}. ${esc(e.name)}</b><br><small>${esc(e.sets)} séries × ${esc(e.repetitions)} repetições</small>${role==='admin'?`<br><label class="alt" style="display:inline-block;margin-top:6px;padding:7px;border-radius:7px;cursor:pointer">${e.image_url?'Trocar imagem':'Anexar imagem'}<input type="file" accept="image/*" style="display:none" onchange="attachDraftExerciseImage(${i},this)"></label>${e.imageOptions?.length>1?`<br><button class="alt" type="button" onclick="changeDraftExerciseImage(${i})">Trocar imagem encontrada</button>`:''}`:''}</span></div>${role==='admin'?`<button class="alt" type="button" onclick="removeDraftExercise(${i})">Remover</button>`:''}</div>`).join(''):'<p class="muted">Nenhum exercício selecionado ainda.</p>';
+ $('draftExerciseList').innerHTML=draftExercises.length?draftExercises.map((e,i)=>`<div class="exercise-item"><div class="ex-info">${exerciseDisplayImage(e)?`<img src="${esc(exerciseDisplayImage(e))}" alt="${esc(e.name)}">`:'<div style="width:76px;height:70px;border-radius:8px;background:#f1f4ef;display:grid;place-items:center">📷</div>'}<span><b>${i+1}. ${esc(e.name)}</b><br><small>${esc(e.sets)} séries × ${esc(e.repetitions)} repetições</small>${role==='admin'?`<br><label class="alt" style="display:inline-block;margin-top:6px;padding:7px;border-radius:7px;cursor:pointer">${e.image_url?'Trocar imagem':'Anexar imagem'}<input type="file" accept="image/*" style="display:none" onchange="attachDraftExerciseImage(${i},this)"></label>${e.imageOptions?.length>1?`<br><button class="alt" type="button" onclick="changeDraftExerciseImage(${i})">Trocar imagem encontrada</button>`:''}`:''}</span></div>${role==='admin'?`<button class="alt" type="button" onclick="removeDraftExercise(${i})">Remover</button>`:''}</div>`).join(''):'<p class="muted">Nenhum exercício selecionado ainda.</p>';
 }
 async function attachCurrentExerciseImage(input){
  if(role!=='admin'){message('Apenas o administrador pode anexar imagens.');return;}
