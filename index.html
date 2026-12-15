@@ -106,6 +106,7 @@ function renderNav(){
 }
 function selectStudentWorkout(id){if(role!=='aluno'){message('Apenas o aluno pode selecionar sua ficha.');return;}selectedStudentWorkoutId=id===null?null:String(id);show('Meu treino');}
 async function show(p){
+ if(role!=='admin')$('workoutModal')?.classList.remove('open');
  const allowed=role==='admin'?['Início','Alunos','Treinos','Financeiro','Frequência','Comunicação']:['Início','Meu treino','Pagamentos','Frequência','Comunicação','Alterar senha'];
  if(!allowed.includes(p)){message('Você não tem permissão para acessar esta área.');p=role==='admin'?'Início':'Início';}
  page=p;$('crumb').textContent=p;$('heading').textContent=p==='Início'?(role==='admin'?'Painel do Personal':'Área do Aluno'):p;renderNav();
@@ -548,6 +549,7 @@ function exerciseInfo(name){const i=exerciseImageIndex[name];return i===undefine
 let draftExercises=[];
 let editingWorkoutId=null;
 function filterExerciseOptions(){
+ if(role!=='admin')return;
  const group=$('muscleGroup').value;
  const base=group==='Todos'?Object.values(exerciseCatalog).flat():(exerciseCatalog[group]||[]);
  const saved=savedExerciseLibrary().filter(x=>group==='Todos'||exerciseGroup(x.name)===group).map(x=>x.name);
@@ -566,6 +568,7 @@ async function fileToCompressedDataUrl(file){
  });
 }
 function previewExercise(){
+ if(role!=='admin')return;
  const name=$('exerciseChoice').value;const saved=savedExercise(name);
  const savedAI=String(saved?.image_url||'').includes('#mrpersonal-ai-generated')?saved.image_url.split('#')[0]:null;
  const img=savedAI||exerciseImage(name);const info=exerciseInfo(name);
@@ -677,6 +680,7 @@ function chooseSelectedExerciseImage(){
 function renderDraftExercises(){
  const container=$('draftExerciseList');
  if(!container)return;
+ if(role!=='admin'){container.innerHTML='';return;}
  if(!Array.isArray(draftExercises)||!draftExercises.length){
   container.innerHTML='<p class="muted">Nenhum exercício selecionado ainda.</p>';
   return;
@@ -720,7 +724,7 @@ async function addExerciseToDraft(){
  }catch(error){message(error.message||'Não foi possível salvar o exercício no catálogo permanente.');}
 }
 function removeDraftExercise(i){if(role!=='admin'){message('Apenas o administrador pode remover exercícios da ficha.');return;}draftExercises.splice(i,1);renderDraftExercises();}
-function closeWorkoutModal(){if(role!=='admin')return;$('workoutModal').classList.remove('open');}
+function closeWorkoutModal(){$('workoutModal')?.classList.remove('open');}
 async function addWorkout(){
  if(role!=='admin'){message('Apenas o administrador pode criar treinos.');return;}
  if(!students.length){message('Cadastre um aluno antes de criar uma ficha de treino.');return;}
