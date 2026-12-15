@@ -10,7 +10,11 @@
       "/api/*"
     ]
   },
-  "previews": {},
+  "previews": {
+    "ai": {
+      "binding": "AI"
+    }
+  },
   "main": "./worker.js",
   "ai": {
     "binding": "AI"
