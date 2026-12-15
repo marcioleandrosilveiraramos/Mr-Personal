@@ -1,6 +1,6 @@
 const SUPABASE_URL = "https://kchqvmquwniketiezzub.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_SB4WbgWKAea1XeVPJr_Awg_gziK-keU";
-const MODEL = "@cf/black-forest-labs/flux-2-dev";
+const MODEL = "@cf/black-forest-labs/flux-1-schnell";
 
 function json(data, status=200) {
   return new Response(JSON.stringify(data), {
@@ -75,10 +75,9 @@ export default {
         ].join(" ");
         const form = new FormData();
         form.append("prompt", prompt);
-        form.append("steps", "25");
+        form.append("steps", "8");
         form.append("width", "768");
         form.append("height", "768");
-        form.append("guidance", "4");
         const multipartRequest = new Request("http://mrpersonal-ai-generation", {
           method: "POST",
           body: form
