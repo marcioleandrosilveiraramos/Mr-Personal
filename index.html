@@ -713,10 +713,10 @@ async function addExerciseToDraft(){
   draftExercises.push({name,sets,repetitions,image_url,imageOptions:[],imageIndex:0});
   $('customExercise').value='';pendingManualExercise=null;renderManualExerciseImages();
   previewExercise();renderDraftExercises();
-  message('Ilustração criada para o exercício digitado. Salve a ficha para guardar.');
+  message('Imagem de referência associada quando disponível. Salve a ficha para guardar.');
   return;
  }
- draftExercises.push({name,sets,repetitions,image_url:exerciseIllustration(name),imageOptions:[],imageIndex:0});
+ draftExercises.push({name,sets,repetitions,image_url:exerciseImage(name),imageOptions:[],imageIndex:0});
  previewExercise();renderDraftExercises();
 }
 function previewManualExerciseImage(index){
