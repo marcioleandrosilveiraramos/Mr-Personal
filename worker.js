@@ -51,33 +51,32 @@ export default {
         const isBenchPress = /supino reto|bench press/.test(normalizedName);
         const exerciseTechnique = isBenchPress
           ? [
-              "EXACT MOVEMENT: flat barbell bench press (supino reto com barra), not incline press, not decline press, not dumbbell press, not chest fly.",
-              "The athlete lies face-up on a completely horizontal flat bench. Head, upper back and hips remain supported by the bench; feet are planted firmly on the floor. Shoulder blades are gently retracted and stable, with a natural small lower-back arch.",
-              "The athlete holds one straight Olympic bar with both hands in a symmetrical overhand grip slightly wider than shoulder width. Wrists remain straight above forearms.",
-              "Show one clear mid-repetition position: the bar is lowered under control toward the mid-chest/sternum, elbows bent and angled diagonally down (not flared straight sideways), forearms nearly vertical, bar level and horizontal. This must unmistakably read as a flat barbell bench press.",
-              "Correct realistic body proportions, shoulder and elbow joints, hands wrapped around the bar, five fingers per hand, two arms only. Do not bend the bar or merge hands with it."
+              "EXACT MOVEMENT: flat barbell bench press (supino reto com barra), never incline, decline, dumbbell press or chest fly.",
+              "Lie face-up on a fully horizontal flat bench, head and torso supported, feet planted on the floor. Hold one straight bar with a symmetrical overhand grip slightly wider than shoulder width.",
+              "Show the bar lowered under control toward mid-chest, elbows bent diagonally down, forearms nearly vertical and bar horizontal. This must unmistakably be a flat barbell bench press."
             ].join(" ")
           : [
-              "Depict only the standard conventional execution of the exact exercise named above. Do not substitute another exercise.",
-              "Use the correct equipment, body position, grip, joint angles and movement mechanics for that exact exercise."
+              "EXACT EXERCISE IDENTITY IS MANDATORY: visually identify the named exercise and reproduce its conventional gym execution, not a generic fitness pose.",
+              "Derive the correct starting posture, body orientation, movement path, range of motion, grip, hand placement, joint angles, bench or machine type, attachments and equipment directly from the exact exercise name. If a machine or accessory is named, show that specific equipment. If the exercise is bodyweight, do not add weights or machines.",
+              "Show one recognizable mid-repetition position of that exact movement. Do not substitute a similar exercise, do not invent a different machine, and do not use a generic overhead or seated pose unless that is the named exercise.",
+              "The exercise name determines the movement and equipment. The target muscle group determines only the highlighted anatomy; never change the exercise to fit the muscle label."
             ].join(" ");
         const prompt = [
-          "Create a premium photorealistic 3D exercise demonstration image for a professional personal-training app. It must look like a high-end physically based 3D render of a real adult athlete, not a drawing, toy, plastic mannequin or game character.",
-          "EXERCISE: " + name + ".",
-          "TARGET MUSCLE GROUP: " + (group || "Not specified") + ".",
+          "Create a clean, highly legible 3D exercise instruction render for a professional personal-training app. MATCH THE USER'S VISUAL REFERENCE: monochrome light-gray/white anatomical 3D human figure, smooth matte ceramic/resin-like surface, simplified featureless head and face, clearly modeled muscles and joints, realistic human proportions; deep black/dark charcoal studio background; dark floor with subtle contact shadow; gym equipment rendered in dark graphite/black metal. Minimal, uncluttered, high contrast. The figure should look like the gray anatomical training mannequin in the reference, not a colorful photo-real person.",
+          "EXERCISE NAME (must be followed literally): " + name + ".",
+          "PRIMARY TARGET MUSCLE GROUP (highlight only this group): " + (group || "Must be identified from the exact exercise name") + ".",
+          "FIRST PRIORITY — EXERCISE ACCURACY: the depicted movement, posture, equipment, grip, direction of force and body position must unmistakably match the exact exercise name. Do not create a generic gym pose. Do not substitute another exercise, even if it trains a similar muscle.",
           exerciseTechnique,
-          "REALISM AND ANATOMY: lifelike adult human proportions; realistic skin with subtle pores and natural tonal variation; believable facial features; naturally defined muscles beneath the skin; realistic tendons and joint transitions; anatomically plausible muscle volume and insertions; correct shoulder, hip, knee, wrist and ankle alignment; natural posture and balance. Athletic but ordinary human physique, never exaggerated bodybuilding proportions. Exactly two arms, two legs, two hands and anatomically correct fingers.",
-          "BIOMECHANICS: show a physically possible position during the named exercise, with believable center of gravity, stable points of contact, correct grip and realistic equipment interaction. No impossible joint ranges, no floating body parts and no equipment passing through the body.",
-          "MUSCLE EMPHASIS: subtly highlight only the specified target muscle group (" + (group || "the primary muscle used") + ") with a restrained translucent red anatomical overlay that follows the actual muscle contours and placement. Keep all other anatomy natural and uncolored; never highlight an unrelated body part.",
-          "MATERIALS AND LIGHTING: physically based rendering, detailed natural skin and fabric materials, realistic metal and rubber equipment, soft directional studio lighting, natural contact shadows, ambient occlusion, subtle depth and crisp high-resolution details. Avoid glossy plastic skin.",
-          "CAMERA AND COMPOSITION: clear three-quarter side view at an instructional angle; show the complete athlete and all essential equipment with nothing cropped. One athlete, one exercise moment, clean professional gym setting, neutral background with enough contrast to read the movement clearly.",
-          "VISUAL QUALITY: premium photorealistic 3D sports-science manual, lifelike human subject, accurate equipment geometry, clean professional fitness editorial presentation.",
-          "STRICTLY AVOID: wrong exercise or equipment, incorrect technique, exaggerated muscles, plastic or wax skin, mannequin appearance, cartoon or anime style, game-like CGI, extra or missing limbs, extra fingers, fused hands, twisted wrists, broken joints, impossible angles, floating or intersecting equipment, incorrect muscle highlight, text, labels, arrows, watermark, collage, multiple panels."
+          "SECOND PRIORITY — ANATOMICAL ACCURACY: show a single anatomically plausible adult human figure with correct limb count, joint placement, proportions and believable biomechanics. Keep the entire body and all equipment visible. Show one clear mid-repetition position with a technically recognizable range of motion.",
+          "MUSCLE GROUP ACCURACY: highlight only the named target group (" + (group || "the primary muscle group actually trained by this exercise") + ") on the correct anatomical location. Use a restrained muted red overlay on the otherwise monochrome gray figure, limited precisely to the target muscles. Do not color unrelated muscles. If the exercise is compound, prioritize the supplied primary group and do not highlight the whole body.",
+          "STYLE AND MATERIALS: monochrome white/light-gray matte 3D anatomical mannequin, smooth sculpted surface, subtle muscle definition, no skin pores, no clothing patterns, no facial features, no bright colors except the small red target-muscle overlay. Dark realistic gym machine/equipment. Soft studio rim lighting, gentle shadows and ambient occlusion.",
+          "CAMERA: instructional three-quarter side view chosen to clearly show the exercise mechanics; centered full-body composition, square-friendly framing, one figure, one exercise, equipment required by the named movement.",
+          "STRICT NEGATIVE INSTRUCTIONS: no exercise substitution, no wrong muscle group, no unrelated equipment, no generic pose, no photoreal human skin, no colorful clothing, no cartoon, no anime, no game character, no exaggerated bodybuilding physique, no extra/missing limbs or fingers, no broken joints, no impossible movement, no cropped body or equipment, no text, labels, arrows, logos, watermark, collage or multiple panels."
         ].join(" ");
         const form = new FormData();
         form.append("prompt", prompt);
         form.append("steps", "25");
-        form.append("width", "1024");
+        form.append("width", "768");
         form.append("height", "768");
         form.append("guidance", "4");
         const multipartRequest = new Request("http://mrpersonal-ai-generation", {
