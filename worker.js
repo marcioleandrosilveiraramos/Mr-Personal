@@ -1,6 +1,6 @@
 const SUPABASE_URL = "https://kchqvmquwniketiezzub.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_SB4WbgWKAea1XeVPJr_Awg_gziK-keU";
-const MODEL = "@cf/black-forest-labs/flux-1-schnell";
+const MODEL = "@cf/black-forest-labs/flux-2-dev";
 
 function json(data, status=200) {
   return new Response(JSON.stringify(data), {
@@ -47,18 +47,47 @@ export default {
         const group = String(body?.muscleGroup || "").trim().replace(/[<>\r\n]/g, " ").slice(0, 80);
         if (name.length < 2) return json({ error: "Informe o nome do exercício." }, 400);
 
+        const normalizedName = name.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+        const isBenchPress = /supino reto|bench press/.test(normalizedName);
+        const exerciseTechnique = isBenchPress
+          ? [
+              "EXACT MOVEMENT: flat barbell bench press (supino reto com barra), not incline press, not decline press, not dumbbell press, not chest fly.",
+              "The athlete lies face-up on a completely horizontal flat bench. Head, upper back and hips remain supported by the bench; feet are planted firmly on the floor. Shoulder blades are gently retracted and stable, with a natural small lower-back arch.",
+              "The athlete holds one straight Olympic bar with both hands in a symmetrical overhand grip slightly wider than shoulder width. Wrists remain straight above forearms.",
+              "Show one clear mid-repetition position: the bar is lowered under control toward the mid-chest/sternum, elbows bent and angled diagonally down (not flared straight sideways), forearms nearly vertical, bar level and horizontal. This must unmistakably read as a flat barbell bench press.",
+              "Correct realistic body proportions, shoulder and elbow joints, hands wrapped around the bar, five fingers per hand, two arms only. Do not bend the bar or merge hands with it."
+            ].join(" ")
+          : [
+              "Depict only the standard conventional execution of the exact exercise named above. Do not substitute another exercise.",
+              "Use the correct equipment, body position, grip, joint angles and movement mechanics for that exact exercise."
+            ].join(" ");
         const prompt = [
-          "Create ONE highly accurate, photorealistic 3D instructional fitness image. This is an exercise-technique reference, not generic gym artwork.",
-          "EXERCISE NAME (must be followed exactly): " + name + ".",
-          "SELECTED TARGET MUSCLE GROUP (must be followed exactly): " + (group || "Not specified") + ".",
-          "The named exercise is the source of truth for the movement. Depict the standard, recognizable execution of THIS exact exercise only. Do not substitute a similar exercise, do not combine exercises, and do not add unrelated movements.",
-          "Show the athlete, body position, joint angles, direction of movement, grip, stance, range of motion, and equipment that belong specifically to the named exercise. Use the correct equipment for that exercise; do not invent equipment or accessories.",
-          "The anatomy and visual emphasis must correspond to the selected target muscle group. Make that selected muscle group clearly identifiable with a subtle, anatomically accurate highlight, while keeping all other muscles natural and unhighlighted. Do not highlight a different muscle group.",
-          "If the exercise name is ambiguous, choose the most common conventional gym exercise matching that exact name and selected muscle group; do not guess a different exercise.",
-          "One adult athlete, full body and all necessary equipment visible, clear instructional camera angle, realistic proportions and biomechanics, lifelike skin and clothing, anatomically correct hands and joints, premium realistic 3D render, natural gym lighting, simple uncluttered gym background.",
-          "No text, labels, arrows, logos, watermark, collage, split panels, extra limbs, distorted hands, exaggerated muscles, cartoon, toy, mannequin, or stylized anatomy."
+          "Create a highly realistic, anatomically accurate 3D sports-science instructional render for a professional personal-training exercise library.",
+          "EXERCISE: " + name + ".",
+          "TARGET MUSCLE GROUP: " + (group || "Not specified") + ".",
+          exerciseTechnique,
+          "ANATOMY: realistic adult human musculoskeletal proportions, correct bone and joint alignment, natural muscle insertions and muscle volumes, two arms and two legs only, anatomically correct hands and fingers. No exaggerated bodybuilding anatomy.",
+          "MUSCLE EMPHASIS: subtly highlight only the specified target muscle group (" + (group || "the primary muscle used") + ") with a restrained translucent red overlay that follows the real muscle shape. Keep the rest of the body natural. Do not place a red patch on the wrong area.",
+          "CAMERA: clear three-quarter side view at a useful instructional angle, show the whole athlete, bench and complete barbell without cropping. Single athlete, single exercise moment, neutral uncluttered gym background.",
+          "STYLE: premium realistic 3D anatomical fitness manual, lifelike human proportions, accurate equipment geometry, crisp detail, soft studio lighting.",
+          "STRICTLY AVOID: wrong exercise, wrong bench angle, dumbbells, cables, extra bars, extra limbs, missing fingers, fused hands, twisted wrists, broken elbows, impossible joint angles, floating equipment, distorted chest, oversized muscles, cartoon style, text, labels, arrows, watermark, collage, multiple panels."
         ].join(" ");
-        const generated = await env.AI.run(MODEL, { prompt, steps: 4 });
+        const form = new FormData();
+        form.append("prompt", prompt);
+        form.append("steps", "25");
+        form.append("width", "1024");
+        form.append("height", "768");
+        form.append("guidance", "4");
+        const multipartRequest = new Request("http://mrpersonal-ai-generation", {
+          method: "POST",
+          body: form
+        });
+        const generated = await env.AI.run(MODEL, {
+          multipart: {
+            body: multipartRequest.body,
+            contentType: multipartRequest.headers.get("content-type")
+          }
+        });
         if (!generated?.image) return json({ error: "O serviço de IA não retornou uma imagem." }, 502);
         return json({ dataURI: "data:image/jpeg;charset=utf-8;base64," + generated.image });
       } catch (error) {
