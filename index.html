@@ -763,7 +763,9 @@ async function addExerciseToDraft(){
   message('Imagem de referência associada quando disponível. Salve a ficha para guardar.');
   return;
  }
- draftExercises.push({name,sets,repetitions,image_url:exerciseImage(name),imageOptions:[],imageIndex:0});
+ const saved=savedExercise(name);
+ const savedAI=String(saved?.image_url||'').includes('#mrpersonal-ai-generated')?saved.image_url:null;
+ draftExercises.push({name,sets,repetitions,image_url:savedAI||exerciseImage(name),imageOptions:[],imageIndex:0});
  previewExercise();renderDraftExercises();
 }
 function previewManualExerciseImage(index){
