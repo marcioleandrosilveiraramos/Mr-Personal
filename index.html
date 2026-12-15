@@ -54,15 +54,19 @@ async function enter(){
   if(!identifier||!password){message('Informe seu primeiro nome e a senha.');return;}
   try{
     let sessionData;
-    if(identifier.includes('@')){
-      const {data,error}=await sb.auth.signInWithPassword({email:identifier,password});
+    const normalizedIdentifier=identifier.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toLowerCase().split(/\\s+/)[0];
+    if(identifier.includes('@') || normalizedIdentifier==='marcio'){
+      // O administrador entra diretamente pelo e-mail cadastrado no Supabase.
+      // Isso evita depender da Edge Function de login por nome para o acesso administrativo.
+      const loginEmail=identifier.includes('@')?identifier:'marcioleandro.20@gmail.com';
+      const {data,error}=await sb.auth.signInWithPassword({email:loginEmail,password});
       if(error) throw error;
       sessionData=data;
     }else{
-      const {data,error}=await sb.functions.invoke('username-login',{body:{username:identifier.toLowerCase(),password}});
-      if(error) throw error;
+      const {data,error}=await sb.functions.invoke('username-login',{body:{username:normalizedIdentifier,password}});
+      if(error) throw new Error(error.message||'Falha ao validar o primeiro nome. Verifique se a função de login está publicada no Supabase.');
       if(data?.error) throw new Error(data.error);
-      if(!data?.session) throw new Error('Não foi possível iniciar a sessão.');
+      if(!data?.session) throw new Error('A autenticação não retornou uma sessão. Verifique a função username-login no Supabase.');
       const {data:createdSession,error:sessionError}=await sb.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});
       if(sessionError) throw sessionError;
       sessionData=createdSession;
