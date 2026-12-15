@@ -47,8 +47,17 @@ export default {
         const group = String(body?.muscleGroup || "").trim().replace(/[<>\r\n]/g, " ").slice(0, 80);
         if (name.length < 2) return json({ error: "Informe o nome do exercício." }, 400);
 
-        const prompt = "Create a premium photorealistic 3D-rendered fitness exercise demonstration for the exercise named: " +
-          name + ". Target muscle group: " + group + ". Show one realistic adult human athlete performing the exact exercise with correct, safe biomechanics. The subject must look like a lifelike human being, not a toy, mannequin, action figure, plastic doll, cartoon, stylized character, or simplified anatomy model. Natural realistic skin texture, lifelike face and hands, anatomically accurate muscles and proportions, realistic clothing, physically accurate lighting and shadows, detailed real gym equipment, professional high-end 3D character rendering, clear full-body view and camera angle that makes the movement easy to understand. Use a subtle clean gym background. No text, no labels, no logos, no watermark, no collage, no extra limbs, no distorted hands, no exaggerated muscles.";
+        const prompt = [
+          "Create ONE highly accurate, photorealistic 3D instructional fitness image. This is an exercise-technique reference, not generic gym artwork.",
+          "EXERCISE NAME (must be followed exactly): " + name + ".",
+          "SELECTED TARGET MUSCLE GROUP (must be followed exactly): " + (group || "Not specified") + ".",
+          "The named exercise is the source of truth for the movement. Depict the standard, recognizable execution of THIS exact exercise only. Do not substitute a similar exercise, do not combine exercises, and do not add unrelated movements.",
+          "Show the athlete, body position, joint angles, direction of movement, grip, stance, range of motion, and equipment that belong specifically to the named exercise. Use the correct equipment for that exercise; do not invent equipment or accessories.",
+          "The anatomy and visual emphasis must correspond to the selected target muscle group. Make that selected muscle group clearly identifiable with a subtle, anatomically accurate highlight, while keeping all other muscles natural and unhighlighted. Do not highlight a different muscle group.",
+          "If the exercise name is ambiguous, choose the most common conventional gym exercise matching that exact name and selected muscle group; do not guess a different exercise.",
+          "One adult athlete, full body and all necessary equipment visible, clear instructional camera angle, realistic proportions and biomechanics, lifelike skin and clothing, anatomically correct hands and joints, premium realistic 3D render, natural gym lighting, simple uncluttered gym background.",
+          "No text, labels, arrows, logos, watermark, collage, split panels, extra limbs, distorted hands, exaggerated muscles, cartoon, toy, mannequin, or stylized anatomy."
+        ].join(" ");
         const generated = await env.AI.run(MODEL, { prompt, steps: 4 });
         if (!generated?.image) return json({ error: "O serviço de IA não retornou uma imagem." }, 502);
         return json({ dataURI: "data:image/jpeg;charset=utf-8;base64," + generated.image });
