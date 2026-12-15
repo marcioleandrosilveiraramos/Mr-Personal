@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "worker.js"
       - "wrangler.jsonc"
       - "manifest.webmanifest"
       - "sw.js"
