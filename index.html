@@ -33,7 +33,7 @@ const SUPABASE_URL = 'https://kchqvmquwniketiezzub.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_SB4WbgWKAea1XeVPJr_Awg_gziK-keU';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let role='aluno', page='Início', currentUser=null, profile=null;
-let students=[], workouts=[], payments=[], evaluations=[], attendance=[];
+let students=[], workouts=[], payments=[], evaluations=[], attendance=[], exerciseAssets=[];
 let selectedChatStudentId=null, unreadMessagesCount=0, unreadByStudent={}, messageRealtime=null, deferredInstallPrompt=null; let selectedStudentWorkoutId=null;
 const $ = id => document.getElementById(id);
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -84,14 +84,16 @@ async function enter(){
 async function exit(){if(messageRealtime){sb.removeChannel(messageRealtime);messageRealtime=null;}await sb.auth.signOut();currentUser=null;profile=null;selectedChatStudentId=null;unreadMessagesCount=0;$('app').style.display='none';$('login').style.display='grid';$('pass').value='';}
 async function refreshData(){
   const own=role==='admin'?'*':`*`;
-  const [st,wo,pa,at]=await Promise.all([
+  const [st,wo,pa,at,ea]=await Promise.all([
     role==='admin'?sb.from('profiles').select('*').eq('role','aluno'):sb.from('profiles').select('*').eq('id',currentUser.id),
     role==='admin'?sb.from('workouts').select('*, workout_exercises(*)').order('created_at',{ascending:false}):sb.from('workouts').select('*, workout_exercises(*)').eq('student_id',currentUser.id).order('created_at',{ascending:false}),
     role==='admin'?sb.from('payments').select('*').order('created_at',{ascending:false}):sb.from('payments').select('*').eq('student_id',currentUser.id).order('created_at',{ascending:false}),
-    role==='admin'?sb.from('attendance').select('*').order('attendance_date',{ascending:false}):sb.from('attendance').select('*').eq('student_id',currentUser.id).order('attendance_date',{ascending:false})
+    role==='admin'?sb.from('attendance').select('*').order('attendance_date',{ascending:false}):sb.from('attendance').select('*').eq('student_id',currentUser.id).order('attendance_date',{ascending:false}),
+    sb.from('exercise_assets').select('exercise_name,muscle_group,image_url,updated_at').order('exercise_name')
   ]);
   for(const r of [st,wo,pa,at]) if(r.error) throw r.error;
   students=st.data; workouts=wo.data; payments=pa.data; attendance=at.data;
+  exerciseAssets=ea.error?[]:(ea.data||[]);
 }
 function renderNav(){
  const a=role==='admin'?['Início','Alunos','Treinos','Financeiro','Frequência','Comunicação']:['Início','Meu treino','Pagamentos','Frequência','Comunicação','Alterar senha'];
@@ -286,9 +288,23 @@ function savedExerciseLibrary(){
   const image_url=ex.image_url||null;
   const previousIsAI=String(previous?.image_url||'').includes('#mrpersonal-ai-generated');
   const currentIsAI=String(image_url||'').includes('#mrpersonal-ai-generated');
-  if(!previous||(currentIsAI&&!previousIsAI)||(!previous.image_url&&image_url))found.set(key,{name,image_url:image_url||previous?.image_url||null});
+  if(!previous||(currentIsAI&&!previousIsAI)||(!previous.image_url&&image_url))found.set(key,{name,image_url:image_url||previous?.image_url||null,muscle_group:exerciseGroup(name)});
  }));
+ (exerciseAssets||[]).forEach(asset=>{
+  const name=String(asset.exercise_name||'').trim();if(!name)return;
+  const key=name.toLocaleLowerCase('pt-BR');const previous=found.get(key);
+  found.set(key,{name,image_url:asset.image_url||previous?.image_url||null,muscle_group:asset.muscle_group||previous?.muscle_group||'Outros'});
+ });
  return [...found.values()].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+}
+async function saveExerciseAsset(name,muscleGroup,imageUrl){
+ if(role!=='admin')throw new Error('Apenas o administrador pode salvar imagens no catálogo.');
+ const cleanName=String(name||'').trim(), group=String(muscleGroup||'Outros').trim();
+ if(!cleanName||!imageUrl)return;
+ const row={exercise_name:cleanName,muscle_group:group,image_url:imageUrl};
+ const {data,error}=await sb.from('exercise_assets').upsert(row,{onConflict:'exercise_name'}).select().single();
+ if(error)throw new Error('Imagem gerada, mas não foi possível atualizar o catálogo permanente. Verifique se a tabela exercise_assets foi criada no Supabase. '+error.message);
+ exerciseAssets=[...(exerciseAssets||[]).filter(x=>String(x.exercise_name).toLocaleLowerCase('pt-BR')!==cleanName.toLocaleLowerCase('pt-BR')),data||row];
 }
 function exerciseGroup(name){
  for(const [group,names] of Object.entries(exerciseCatalog))if(names.some(n=>n.toLocaleLowerCase('pt-BR')===String(name).toLocaleLowerCase('pt-BR')))return group;
@@ -566,13 +582,20 @@ async function generateExerciseImage(){
   });
   const result=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(result.error||'Não foi possível gerar a imagem.');
-  const image_url=await compressGeneratedImage(result.dataURI);
+  const image_url=(await compressGeneratedImage(result.dataURI))+'#mrpersonal-ai-generated';
+  const muscleGroup=$('muscleGroup')?.value||'Outros';
+  await saveExerciseAsset(name,muscleGroup,image_url);
   const repetitions=$('exerciseReps')?.value.trim()||'10 a 12';
   const sets=String($('exerciseSets')?.value||'3');
-  draftExercises.push({name,sets,repetitions,image_url:image_url+'#mrpersonal-ai-generated',imageOptions:[],imageIndex:0});
+  const existingIndex=draftExercises.findIndex(ex=>String(ex.name||'').trim().toLocaleLowerCase('pt-BR')===name.trim().toLocaleLowerCase('pt-BR'));
+  if(existingIndex>=0){
+   draftExercises[existingIndex]={...draftExercises[existingIndex],image_url,imageOptions:[],imageIndex:0,muscle_group:muscleGroup};
+  }else{
+   draftExercises.push({name,sets,repetitions,image_url,imageOptions:[],imageIndex:0,muscle_group:muscleGroup});
+  }
   if(custom){$('customExercise').value='';pendingManualExercise=null;renderManualExerciseImages();}
   previewExercise();renderDraftExercises();
-  message('Imagem gerada e adicionada à ficha. Salve a ficha para guardar o exercício.');
+  message(existingIndex>=0?'Nova imagem gerada e substituiu a anterior no catálogo e na ficha.':'Imagem gerada e salva no catálogo permanente. Adicione o exercício à ficha quando desejar.');
  }catch(error){message(error.message||'Falha ao gerar imagem com IA.');}
  finally{if(button){button.disabled=false;button.textContent='Gerar imagem com IA';}}
 }
