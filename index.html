@@ -307,6 +307,8 @@ async function saveExerciseAsset(name,muscleGroup,imageUrl){
  exerciseAssets=[...(exerciseAssets||[]).filter(x=>String(x.exercise_name).toLocaleLowerCase('pt-BR')!==cleanName.toLocaleLowerCase('pt-BR')),data||row];
 }
 function exerciseGroup(name){
+ const asset=(exerciseAssets||[]).find(x=>String(x.exercise_name||'').toLocaleLowerCase('pt-BR')===String(name||'').trim().toLocaleLowerCase('pt-BR'));
+ if(asset?.muscle_group)return asset.muscle_group;
  for(const [group,names] of Object.entries(exerciseCatalog))if(names.some(n=>n.toLocaleLowerCase('pt-BR')===String(name).toLocaleLowerCase('pt-BR')))return group;
  return 'Outros';
 }
