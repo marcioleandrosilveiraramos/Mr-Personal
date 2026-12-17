@@ -47,46 +47,24 @@ export default {
         const group = String(body?.muscleGroup || "").trim().replace(/[<>\r\n]/g, " ").slice(0, 80);
         if (name.length < 2) return json({ error: "Informe o nome do exercício." }, 400);
 
-        const normalizedName = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        const normalizedName = name.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
         const isBenchPress = /supino reto|bench press/.test(normalizedName);
         const exerciseTechnique = isBenchPress
-          ? [
-              "EXACT MOVEMENT: flat barbell bench press (supino reto com barra), never incline, decline, dumbbell press or chest fly.",
-              "Lie face-up on a fully horizontal flat bench, head and torso supported, feet planted on the floor. Hold one straight bar with a symmetrical overhand grip slightly wider than shoulder width.",
-              "Show the bar lowered under control toward mid-chest, elbows bent diagonally down, forearms nearly vertical and bar horizontal. This must unmistakably be a flat barbell bench press."
-            ].join(" ")
-          : [
-              "EXACT EXERCISE IDENTITY IS MANDATORY: visually identify the named exercise and reproduce its conventional gym execution, not a generic fitness pose.",
-              "Derive the correct starting posture, body orientation, movement path, range of motion, grip, hand placement, joint angles, bench or machine type, attachments and equipment directly from the exact exercise name. If a machine or accessory is named, show that specific equipment. If the exercise is bodyweight, do not add weights or machines.",
-              "Show one recognizable mid-repetition position of that exact movement. Do not substitute a similar exercise, do not invent a different machine, and do not use a generic overhead or seated pose unless that is the named exercise.",
-              "The exercise name determines the movement and equipment. The target muscle group determines only the highlighted anatomy; never change the exercise to fit the muscle label."
-            ].join(" ");
+          ? "Exact movement: flat barbell bench press (supino reto com barra), never incline, decline, dumbbells or chest fly. Lie face-up on a fully horizontal flat bench, head and torso supported, feet planted. Hold one straight bar with symmetrical overhand grip slightly wider than shoulders. Show bar lowered under control toward mid-chest, elbows angled down, forearms nearly vertical, bar horizontal."
+          : "Reproduce the conventional, recognizable gym execution of this exact exercise: correct body position, movement path, grip, equipment and biomechanics. Show one clear mid-repetition position. Never substitute a similar exercise or invent equipment. Exercise name determines movement; muscle group affects anatomy highlight only.";
         const prompt = [
-          "VISUAL DESIGN — CREATE A NORMAL REALISTIC PHOTOGRAPH, NOT 3D: show one real adult person with natural human appearance, realistic skin, wearing appropriate modest athletic workout clothing and training shoes, performing the exercise in a clean modern gym. Use believable gym lighting, natural colors, realistic equipment and a simple slightly blurred gym background. The image should look like a high-quality fitness instructional photograph taken by a professional sports photographer. Keep the person and exercise clearly visible and anatomically natural.",
-          "COMPOSITION: one real person only, performing the exact exercise with the required equipment. Frame the body and relevant equipment clearly, avoiding unnecessary cropping of hands, feet, weights, cables or machine parts. Center the subject in a square composition. Use a clear three-quarter or side view that explains the movement.",
-          "EXERCISE NAME (must be followed literally): " + name + ".",
-          "PRIMARY TARGET MUSCLE GROUP: " + (group || "identify from the exact exercise name") + ".",
-          "FIRST PRIORITY — EXERCISE ACCURACY: the depicted movement, posture, equipment, grip, direction of force and body position must unmistakably match the exact exercise name. Do not create a generic gym pose. Do not substitute another exercise, even if it trains a similar muscle.",
-          exerciseTechnique,
-          "ANATOMICAL ACCURACY: show one anatomically plausible real adult with correct limb count, natural proportions, realistic skin and believable joint positions, hand placement and biomechanics. Show a technically recognizable mid-repetition position.",
-          "MUSCLE GROUP ACCURACY: show the real body naturally. If a target-muscle indication is visually needed, use only a subtle, anatomically correct translucent highlight on the exact target muscle group; do not highlight unrelated muscles.",
-          "MATERIALS AND LIGHTING: realistic skin texture, natural athletic clothing fabric, authentic gym equipment surfaces, balanced photographic lighting and natural shadows.",
-          "STRICT NEGATIVE INSTRUCTIONS: no 3D render, no mannequin, no sculpture, no cartoon, no anime, no illustration, no plastic or toy appearance, no exaggerated physique, no extra or missing limbs or fingers, no broken joints, no impossible movement, no incorrect equipment, no exercise substitution, no cropped essential body parts or equipment, no text, labels, arrows, logos, watermark, collage or multiple panels."
+          "Create a high-quality realistic fitness instructional PHOTOGRAPH, not 3D. One real adult with natural skin and anatomy, modest athletic clothing and training shoes, performing the exercise in a clean modern gym. Natural colors, believable photographic lighting, authentic equipment, slightly blurred simple background.",
+          "Composition: square image, one person only, centered, clear three-quarter or side view. Keep the full movement and essential equipment visible; do not crop hands, feet, weights or machine parts.",
+          "Exact exercise name: " + name + ". Target muscle group: " + (group || "identify from exercise name") + ".",
+          "Exercise accuracy is the highest priority. " + exerciseTechnique,
+          "Show natural proportions, correct joints, grip and posture. If useful, add only a subtle anatomically correct highlight to the target muscle; do not highlight unrelated muscles.",
+          "No 3D render, mannequin, sculpture, cartoon, illustration, plastic skin, exaggerated physique, extra limbs or fingers, broken joints, wrong equipment, exercise substitution, text, labels, arrows, logos, watermark, collage or multiple panels."
         ].join(" ");
-        const form = new FormData();
-        form.append("prompt", prompt);
-        form.append("steps", "4");
-        form.append("width", "512");
-        form.append("height", "512");
-        const multipartRequest = new Request("http://mrpersonal-ai-generation", {
-          method: "POST",
-          body: form
-        });
+        // FLUX.1 schnell accepts prompts up to 2048 characters.
+        const safePrompt = prompt.slice(0, 2000);
         const generated = await env.AI.run(MODEL, {
-          multipart: {
-            body: multipartRequest.body,
-            contentType: multipartRequest.headers.get("content-type")
-          }
+          prompt: safePrompt,
+          steps: 4
         });
         if (!generated?.image) return json({ error: "O serviço de IA não retornou uma imagem." }, 502);
         return json({ dataURI: "data:image/jpeg;charset=utf-8;base64," + generated.image });
