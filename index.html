@@ -616,21 +616,45 @@ function previewExercise(){
 async function searchExerciseInternetImages(button){
   if(role!=='admin')return;
   const name=$('exerciseChoice')?.value.trim()||'';
-  if(name.length<2)return;
-  const sequence=++exerciseImageSearchSequence;
   const resultsBox=$('exerciseImageSearchResults');
-  if(resultsBox)resultsBox.innerHTML='<p class="muted">Buscando fotografias para: '+esc(name)+'...</p>';
+  if(name.length<2){
+   if(resultsBox)resultsBox.innerHTML='<p class="muted">Digite pelo menos duas letras do exercício para buscar imagens.</p>';
+   return;
+  }
+  const sequence=++exerciseImageSearchSequence;
+  if(resultsBox)resultsBox.innerHTML='<p class="muted">Buscando imagens na internet para: '+esc(name)+'...</p>';
+  if(button){button.disabled=true;button.textContent='Buscando...';}
   try{
-   const query=name+' exercise gym fitness';
-   const endpoint='https://api.openverse.org/v1/images/?q='+encodeURIComponent(query)+'&page_size=12&license_type=commercial&category=photograph';
-   const response=await fetch(endpoint,{headers:{'Accept':'application/json'}});
-   if(!response.ok)throw new Error(response.status===429?'A busca de imagens atingiu o limite temporário. Tente novamente mais tarde.':'O serviço de busca de imagens está temporariamente indisponível.');
-   const data=await response.json();
-   if(sequence!==exerciseImageSearchSequence||name!==($('exerciseChoice')?.value.trim()||''))return;
-   internetExerciseResults=Array.isArray(data.results)?data.results.filter(x=>x.url&&x.thumbnail):[];
-   if(!internetExerciseResults.length){if(resultsBox)resultsBox.innerHTML='<p class="muted">Nenhuma fotografia encontrada para este exercício. Tente outro nome.</p>';return;}
-   if(resultsBox)resultsBox.innerHTML='<div class="exercise-image-grid">'+internetExerciseResults.map((item,index)=>'<div class="exercise-image-option" style="width:145px;cursor:pointer;border:1px solid #d8dfd5;border-radius:9px;padding:6px" onclick="selectInternetExerciseImage('+index+')" title="Clique para adicionar esta imagem ao exercício"><img src="'+esc(item.thumbnail)+'" alt="'+esc(item.title||name)+'" style="width:100%;height:112px;object-fit:cover;border-radius:6px"><small style="display:block;margin-top:5px">'+esc(item.title||'Fotografia do exercício')+'</small><small class="muted">Autor: '+esc(item.creator||'Não informado')+' · '+esc(item.license||'Licença a consultar')+'</small></div>').join('')+'</div>';
-  }catch(error){if(sequence===exerciseImageSearchSequence&&resultsBox)resultsBox.innerHTML='<p class="muted">'+esc(error.message||'Não foi possível buscar imagens.')+'</p>';}
+   // Primeiro tenta o nome exatamente como o personal digitou; depois amplia a pesquisa.
+   const queries=[name,name+' exercício academia',name+' exercise fitness'];
+   let results=[];
+   let lastStatus=0;
+   for(const query of queries){
+    const endpoint='https://api.openverse.org/v1/images/?q='+encodeURIComponent(query)+'&page_size=20&category=photograph&filter_dead=true';
+    const response=await fetch(endpoint,{headers:{'Accept':'application/json'}});
+    lastStatus=response.status;
+    if(!response.ok){
+     if(response.status===429)throw new Error('O serviço de imagens está temporariamente limitando as buscas. Aguarde um pouco e tente novamente.');
+     const detail=await response.text().catch(()=> '');
+     throw new Error('A busca de imagens respondeu com erro HTTP '+response.status+'. '+detail.slice(0,180));
+    }
+    const data=await response.json();
+    if(sequence!==exerciseImageSearchSequence||name!==($('exerciseChoice')?.value.trim()||''))return;
+    results=Array.isArray(data.results)?data.results.filter(x=>x.url&&x.thumbnail):[];
+    if(results.length)break;
+   }
+   if(sequence!==exerciseImageSearchSequence)return;
+   internetExerciseResults=results;
+   if(!internetExerciseResults.length){
+    if(resultsBox)resultsBox.innerHTML='<p class="muted">Não encontramos fotografias para "'+esc(name)+'". Tente pesquisar pelo nome mais simples do exercício ou em inglês.</p>';
+    return;
+   }
+   if(resultsBox)resultsBox.innerHTML='<div class="exercise-image-grid">'+internetExerciseResults.map((item,index)=>'<div class="exercise-image-option" style="width:145px;cursor:pointer;border:1px solid #d8dfd5;border-radius:9px;padding:6px" onclick="selectInternetExerciseImage('+index+')" title="Clique para adicionar esta imagem ao exercício"><img src="'+esc(item.thumbnail)+'" alt="Imagem: '+esc(item.title||name)+'" style="width:100%;height:112px;object-fit:cover;border-radius:6px" loading="lazy"><small style="display:block;margin-top:5px">'+esc(item.title||'Fotografia do exercício')+'</small><small class="muted">Autor: '+esc(item.creator||'Não informado')+' · '+esc(item.license||'Licença a consultar')+'</small></div>').join('')+'</div>';
+  }catch(error){
+   if(sequence===exerciseImageSearchSequence&&resultsBox)resultsBox.innerHTML='<p class="muted">'+esc(error.message||'Não foi possível buscar imagens na internet.')+'</p>';
+  }finally{
+   if(button){button.disabled=false;button.textContent='Buscar imagens na internet';}
+  }
  }
  async function selectInternetExerciseImage(index){
  if(role!=='admin'){message('Apenas o administrador pode selecionar imagens.');return;}
