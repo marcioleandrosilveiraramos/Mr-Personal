@@ -75,9 +75,9 @@ export default {
         ].join(" ");
         const form = new FormData();
         form.append("prompt", prompt);
-        form.append("steps", "8");
-        form.append("width", "768");
-        form.append("height", "768");
+        form.append("steps", "4");
+        form.append("width", "512");
+        form.append("height", "512");
         const multipartRequest = new Request("http://mrpersonal-ai-generation", {
           method: "POST",
           body: form
@@ -91,7 +91,16 @@ export default {
         if (!generated?.image) return json({ error: "O serviço de IA não retornou uma imagem." }, 502);
         return json({ dataURI: "data:image/jpeg;charset=utf-8;base64," + generated.image });
       } catch (error) {
-        return json({ error: error?.message || "Falha temporária no serviço de geração de imagens." }, 500);
+        const detail = String(error?.message || error || "");
+        if (/4006|daily free allocation|10,000 neurons|10000 neurons/i.test(detail)) {
+          return json({
+            error: "A cota gratuita diária de geração de imagens da Cloudflare foi atingida. Ela é compartilhada com outros usos de IA da conta e será renovada automaticamente. Tente novamente após a renovação da cota."
+          }, 429);
+        }
+        if (/capacity|overloaded|temporarily unavailable/i.test(detail)) {
+          return json({ error: "A IA está temporariamente sem capacidade. Aguarde alguns minutos e tente novamente." }, 503);
+        }
+        return json({ error: detail || "Falha temporária no serviço de geração de imagens." }, 500);
       }
     }
     return env.ASSETS.fetch(request);
