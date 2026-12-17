@@ -111,6 +111,15 @@ function openAdminWorkoutSheet(id){if(role!=='admin')return;window.adminWorkoutS
 function backAdminWorkoutStudents(){window.adminWorkoutStudentId=null;window.adminWorkoutSheetId=null;show('Treinos');}
 function backAdminWorkoutSheets(){window.adminWorkoutSheetId=null;show('Treinos');}
 async function addWorkoutForStudent(id){if(role!=='admin')return;await addWorkout();const select=$('draftStudent');if(select)select.value=String(id);}
+function openInternetImagePicker(title,items,selectHandler,emptyMessage){
+ let modal=document.getElementById('internetImagePickerModal');
+ if(!modal){modal=document.createElement('div');modal.id='internetImagePickerModal';modal.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(modal);}
+ if(!items||!items.length){modal.innerHTML='<div style="background:white;color:#243024;border-radius:14px;padding:22px;max-width:560px;width:100%"><h3>'+esc(title)+'</h3><p>'+esc(emptyMessage||'Nenhuma imagem encontrada.')+'</p><button type="button" onclick="closeInternetImagePicker()">Fechar</button></div>';return;}
+ modal.innerHTML='<div style="background:white;color:#243024;border-radius:14px;padding:18px;max-width:980px;width:100%;max-height:88vh;overflow:auto"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h3 style="margin:0">'+esc(title)+'</h3><button type="button" class="alt" onclick="closeInternetImagePicker()">Fechar ✕</button></div><p class="muted">Clique na imagem que deseja usar.</p><div class="exercise-image-grid" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">'+items.map((item,index)=>'<button type="button" class="exercise-image-option" style="width:165px;text-align:left;cursor:pointer;border:1px solid #d8dfd5;border-radius:9px;padding:6px;background:#fff;color:#243024" onclick="'+selectHandler+'('+index+')"><img src="'+esc(item.thumbnail)+'" alt="'+esc(item.title||'Imagem')+'" style="width:100%;height:120px;object-fit:cover;border-radius:6px" loading="lazy"><small style="display:block;margin-top:5px">'+esc(item.title||'Imagem do exercício')+'</small><small class="muted">'+esc(item.creator||'Autor não informado')+' · '+esc(item.license||'Licença a consultar')+'</small></button>').join('')+'</div></div>';
+}
+function closeInternetImagePicker(){const modal=document.getElementById('internetImagePickerModal');if(modal)modal.remove();}
+async function pickInternetExerciseImage(index){closeInternetImagePicker();await selectInternetExerciseImage(index);}
+async function pickRepositoryInternetImage(index){closeInternetImagePicker();await saveRepositoryInternetImage(index);}
 let repositoryInternetResults=[];
 async function searchRepositoryImages(){
  if(role!=='admin')return;
@@ -128,9 +137,9 @@ async function searchRepositoryImages(){
   }
   repositoryInternetResults=found;
   if(!found.length){if(box)box.innerHTML='<p class="muted">Nenhuma imagem encontrada. Tente outro nome de exercício.</p>';return;}
-  if(box)box.innerHTML='<div class="exercise-image-grid">'+found.map((item,i)=>'<div class="exercise-image-option" style="width:155px;cursor:pointer;border:1px solid #d8dfd5;border-radius:9px;padding:6px" onclick="saveRepositoryInternetImage('+i+')" title="Clique para salvar no repositório"><img src="'+esc(item.thumbnail)+'" alt="'+esc(item.title||query)+'" loading="lazy" style="width:100%;height:115px;object-fit:cover;border-radius:6px"><small style="display:block;margin-top:5px">'+esc(item.title||'Imagem do exercício')+'</small><small class="muted">'+esc(item.creator||'Autor não informado')+' · '+esc(item.license||'Licença a consultar')+'</small></div>').join('')+'</div>';
+  if(box)box.innerHTML='<p class="muted">'+found.length+' imagens encontradas. Escolha uma na janela aberta.</p>';openInternetImagePicker('Escolher imagem para '+query,repositoryInternetResults,'pickRepositoryInternetImage');
  }catch(e){if(box)box.innerHTML='<p class="muted">'+esc(e.message||'Falha ao buscar imagens.')+'</p>';}
- finally{if(btn){btn.disabled=false;btn.textContent='Buscar imagens na internet';}}
+ finally{if(btn){btn.disabled=false;btn.textContent='Escolher imagem da internet';}}
 }
 async function saveRepositoryInternetImage(index){
  if(role!=='admin')return;
@@ -708,7 +717,7 @@ async function searchExerciseInternetImages(button){
     if(resultsBox)resultsBox.innerHTML='<p class="muted">Não encontramos fotografias para "'+esc(name)+'". Tente pesquisar pelo nome mais simples do exercício ou em inglês.</p>';
     return;
    }
-   if(resultsBox)resultsBox.innerHTML='<div class="exercise-image-grid">'+internetExerciseResults.map((item,index)=>'<div class="exercise-image-option" style="width:145px;cursor:pointer;border:1px solid #d8dfd5;border-radius:9px;padding:6px" onclick="selectInternetExerciseImage('+index+')" title="Clique para adicionar esta imagem ao exercício"><img src="'+esc(item.thumbnail)+'" alt="Imagem: '+esc(item.title||name)+'" style="width:100%;height:112px;object-fit:cover;border-radius:6px" loading="lazy"><small style="display:block;margin-top:5px">'+esc(item.title||'Fotografia do exercício')+'</small><small class="muted">Autor: '+esc(item.creator||'Não informado')+' · '+esc(item.license||'Licença a consultar')+'</small></div>').join('')+'</div>';
+   if(resultsBox)resultsBox.innerHTML='<p class="muted">'+internetExerciseResults.length+' imagens encontradas. Escolha uma na janela aberta.</p>';openInternetImagePicker('Escolher imagem para '+name,internetExerciseResults,'pickInternetExerciseImage');
   }catch(error){
    if(sequence===exerciseImageSearchSequence&&resultsBox)resultsBox.innerHTML='<p class="muted">'+esc(error.message||'Não foi possível buscar imagens na internet.')+'</p>';
   }finally{
