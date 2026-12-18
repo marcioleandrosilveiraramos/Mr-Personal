@@ -123,8 +123,11 @@ async function pickRepositoryInternetImage(index){closeInternetImagePicker();awa
 function openInternetImageSearch(inputId){
  const query=$(inputId)?.value.trim()||'';
  if(query.length<2){message('Digite o nome do exercício antes de escolher uma imagem.');return;}
- const url='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(query+' exercício academia');
- window.open(url,'_blank','noopener,noreferrer');
+ // Mantém a pesquisa dentro do Mr-personal para que o clique na imagem
+ // possa anexá-la à ficha e fechar a seleção sem perder o exercício em edição.
+ if(inputId==='repositoryImageQuery'){searchRepositoryImages();return;}
+ if(inputId==='exerciseChoice'){searchExerciseInternetImages();return;}
+ message('Abra a pesquisa a partir do campo do exercício ou do repositório de imagens.');
 }
 let repositoryInternetResults=[];
 async function searchRepositoryImages(){
