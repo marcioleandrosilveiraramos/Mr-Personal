@@ -121,6 +121,41 @@ function openInternetImagePicker(title,items,selectHandler,emptyMessage){
 function closeInternetImagePicker(){const modal=document.getElementById('internetImagePickerModal');if(modal)modal.remove();}
 async function pickInternetExerciseImage(index){closeInternetImagePicker();await selectInternetExerciseImage(index);}
 async function pickRepositoryInternetImage(index){closeInternetImagePicker();await saveRepositoryInternetImage(index);}
+async function searchInternetExerciseImages(query){
+ const terms=[query,query+' exercício academia',query+' exercise fitness'];
+ let lastError=null;
+ // Wikimedia Commons costuma responder mesmo quando o catálogo Openverse está indisponível.
+ for(const term of terms){
+  try{
+   const url='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(term+' filetype:bitmap')+'&gsrnamespace=6&gsrlimit=20&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=480&format=json&origin=*';
+   const response=await fetch(url,{headers:{Accept:'application/json'}});
+   if(!response.ok)throw new Error('Wikimedia HTTP '+response.status);
+   const data=await response.json();
+   const pages=Object.values(data.query?.pages||{});
+   const found=pages.map(page=>{
+    const info=page.imageinfo?.[0];if(!info?.url||!info?.thumburl)return null;
+    const meta=info.extmetadata||{};
+    const clean=value=>String(value?.value||'').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').trim();
+    return {url:info.url,thumbnail:info.thumburl,title:String(page.title||'Imagem').replace(/^File:/,'').replace(/_/g,' '),creator:clean(meta.Artist)||'Autor não informado',license:clean(meta.LicenseShortName)||'Licença a consultar',license_url:meta.LicenseUrl?.value||'',foreign_landing_url:info.descriptionurl||info.descriptionshorturl||info.url};
+   }).filter(Boolean);
+   if(found.length)return found;
+  }catch(error){lastError=error;}
+ }
+ for(const term of terms){
+  try{
+   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),6500);
+   let response;
+   try{response=await fetch('https://api.openverse.org/v1/images/?q='+encodeURIComponent(term)+'&page_size=20&category=photograph&filter_dead=true',{headers:{Accept:'application/json'},signal:controller.signal});}
+   finally{clearTimeout(timer);}
+   if(!response.ok)throw new Error('Openverse HTTP '+response.status);
+   const data=await response.json();
+   const found=(data.results||[]).filter(x=>x.url&&x.thumbnail);
+   if(found.length)return found;
+  }catch(error){lastError=error;}
+ }
+ if(lastError)throw new Error('Não foi possível acessar os catálogos de imagens. Verifique sua conexão e tente novamente.');
+ return [];
+}
 function openInternetImageSearch(inputId){
  const query=$(inputId)?.value.trim()||'';
  if(query.length<2){message('Digite o nome do exercício antes de escolher uma imagem.');return;}
@@ -138,13 +173,7 @@ async function searchRepositoryImages(){
  const box=$('repositoryInternetResults');if(box)box.innerHTML='<p class="muted">Buscando imagens na internet...</p>';
  const btn=$('repositorySearchButton');if(btn){btn.disabled=true;btn.textContent='Buscando...';}
  try{
-  const terms=[query,query+' exercício academia',query+' exercise fitness'];let found=[];
-  for(const term of terms){
-   const url='https://api.openverse.org/v1/images/?q='+encodeURIComponent(term)+'&page_size=20&category=photograph&filter_dead=true';
-   const response=await fetch(url,{headers:{Accept:'application/json'}});
-   if(!response.ok)throw new Error('A busca retornou HTTP '+response.status+'. Tente novamente.');
-   const data=await response.json();found=(data.results||[]).filter(x=>x.url&&x.thumbnail);if(found.length)break;
-  }
+  const found=await searchInternetExerciseImages(query);
   repositoryInternetResults=found;
   if(!found.length){if(box)box.innerHTML='<p class="muted">Nenhuma imagem encontrada. Tente outro nome de exercício.</p>';return;}
   if(box)box.innerHTML='<p class="muted">'+found.length+' imagens encontradas. Escolha uma na janela aberta.</p>';openInternetImagePicker('Escolher imagem para '+query,repositoryInternetResults,'pickRepositoryInternetImage');
@@ -704,23 +733,8 @@ async function searchExerciseInternetImages(button){
   if(button){button.disabled=true;button.textContent='Buscando...';}
   try{
    // Primeiro tenta o nome exatamente como o personal digitou; depois amplia a pesquisa.
-   const queries=[name,name+' exercício academia',name+' exercise fitness'];
-   let results=[];
-   let lastStatus=0;
-   for(const query of queries){
-    const endpoint='https://api.openverse.org/v1/images/?q='+encodeURIComponent(query)+'&page_size=20&category=photograph&filter_dead=true';
-    const response=await fetch(endpoint,{headers:{'Accept':'application/json'}});
-    lastStatus=response.status;
-    if(!response.ok){
-     if(response.status===429)throw new Error('O serviço de imagens está temporariamente limitando as buscas. Aguarde um pouco e tente novamente.');
-     const detail=await response.text().catch(()=> '');
-     throw new Error('A busca de imagens respondeu com erro HTTP '+response.status+'. '+detail.slice(0,180));
-    }
-    const data=await response.json();
-    if(sequence!==exerciseImageSearchSequence||name!==($('exerciseChoice')?.value.trim()||''))return;
-    results=Array.isArray(data.results)?data.results.filter(x=>x.url&&x.thumbnail):[];
-    if(results.length)break;
-   }
+   const results=await searchInternetExerciseImages(name);
+   if(sequence!==exerciseImageSearchSequence||name!==($('exerciseChoice')?.value.trim()||''))return;
    if(sequence!==exerciseImageSearchSequence)return;
    internetExerciseResults=results;
    if(!internetExerciseResults.length){
