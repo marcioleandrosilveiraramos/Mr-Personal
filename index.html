@@ -158,12 +158,11 @@ async function searchInternetExerciseImages(query){
 }
 function openInternetImageSearch(inputId){
  const query=$(inputId)?.value.trim()||'';
- if(query.length<2){message('Digite o nome do exercício antes de escolher uma imagem.');return;}
- // Mantém a pesquisa dentro do Mr-personal para que o clique na imagem
- // possa anexá-la à ficha e fechar a seleção sem perder o exercício em edição.
- if(inputId==='repositoryImageQuery'){searchRepositoryImages();return;}
- if(inputId==='exerciseChoice'){searchExerciseInternetImages();return;}
- message('Abra a pesquisa a partir do campo do exercício ou do repositório de imagens.');
+ if(query.length<2){message('Digite o nome do exercício antes de pesquisar imagens.');return;}
+ // Abre a pesquisa de imagens em uma nova aba, diretamente a partir do clique do usuário.
+ const url='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(query);
+ const tab=window.open(url,'_blank');
+ if(!tab)message('O navegador bloqueou a nova aba. Permita pop-ups para o Mr-personal e tente novamente.');
 }
 let repositoryInternetResults=[];
 async function searchRepositoryImages(){
