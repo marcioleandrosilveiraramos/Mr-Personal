@@ -866,6 +866,11 @@ function chooseSelectedExerciseImage(){
  if(!name){message('Selecione ou digite um exercício antes de escolher a imagem.');return;}
  $('selectedExerciseImageFile')?.click();
 }
+function attachCurrentExerciseImage(input){
+ const file=input?.files?.[0];
+ if(!file)return;
+ attachPastedExerciseImage(file).finally(()=>{input.value='';});
+}
 async function attachPastedExerciseImage(blob){
  if(role!=='admin'){message('Apenas o administrador pode anexar imagens.');return;}
  const name=$('exerciseChoice')?.value.trim()||'';
