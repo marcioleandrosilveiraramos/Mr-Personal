@@ -122,12 +122,23 @@ function closeInternetImagePicker(){const modal=document.getElementById('interne
 async function pickInternetExerciseImage(index){closeInternetImagePicker();await selectInternetExerciseImage(index);}
 async function pickRepositoryInternetImage(index){closeInternetImagePicker();await saveRepositoryInternetImage(index);}
 async function searchInternetExerciseImages(query){
- const terms=[query,query+' exercício academia',query+' exercise fitness'];
+ const normalize=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/[^a-z0-9 ]/g,' ').replace(/\\s+/g,' ').trim();
+ const base=normalize(query);
+ const stop=new Set(['de','da','do','das','dos','com','e','para','no','na']);
+ const queryWords=base.split(' ').filter(word=>word.length>2&&!stop.has(word));
+ const exerciseSignals=['exercise','exercises','workout','weight training','bodybuilding','bench press','dumbbell','barbell','squat','deadlift','lat pulldown','leg press','musculacao','musculação','exercicio','exercício','academia','treino','halter','barra'];
+ const isRelevant=item=>{
+  const text=normalize([item.title,item.description,item.tags].filter(Boolean).join(' '));
+  const hasExerciseSignal=exerciseSignals.some(signal=>text.includes(normalize(signal)));
+  const hasQueryMatch=queryWords.some(word=>text.includes(word));
+  return hasExerciseSignal&&hasQueryMatch;
+ };
+ const terms=[query+' exercício de musculação academia',query+' weight training exercise gym demonstration',query+' bodybuilding exercise'];
  let lastError=null;
- // Wikimedia Commons costuma responder mesmo quando o catálogo Openverse está indisponível.
+ // Wikimedia Commons: prioriza imagens cujo título identifique o exercício e a prática de musculação.
  for(const term of terms){
   try{
-   const url='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(term+' filetype:bitmap')+'&gsrnamespace=6&gsrlimit=20&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=480&format=json&origin=*';
+   const url='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(term+' filetype:bitmap')+'&gsrnamespace=6&gsrlimit=40&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=480&format=json&origin=*';
    const response=await fetch(url,{headers:{Accept:'application/json'}});
    if(!response.ok)throw new Error('Wikimedia HTTP '+response.status);
    const data=await response.json();
@@ -137,19 +148,20 @@ async function searchInternetExerciseImages(query){
     const meta=info.extmetadata||{};
     const clean=value=>String(value?.value||'').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').trim();
     return {url:info.url,thumbnail:info.thumburl,title:String(page.title||'Imagem').replace(/^File:/,'').replace(/_/g,' '),creator:clean(meta.Artist)||'Autor não informado',license:clean(meta.LicenseShortName)||'Licença a consultar',license_url:meta.LicenseUrl?.value||'',foreign_landing_url:info.descriptionurl||info.descriptionshorturl||info.url};
-   }).filter(Boolean);
+   }).filter(Boolean).filter(isRelevant);
    if(found.length)return found;
   }catch(error){lastError=error;}
  }
+ // Openverse é alternativa; também exige correspondência com o exercício e termos de musculação.
  for(const term of terms){
   try{
    const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),6500);
    let response;
-   try{response=await fetch('https://api.openverse.org/v1/images/?q='+encodeURIComponent(term)+'&page_size=20&category=photograph&filter_dead=true',{headers:{Accept:'application/json'},signal:controller.signal});}
+   try{response=await fetch('https://api.openverse.org/v1/images/?q='+encodeURIComponent(term)+'&page_size=40&category=photograph&filter_dead=true',{headers:{Accept:'application/json'},signal:controller.signal});}
    finally{clearTimeout(timer);}
    if(!response.ok)throw new Error('Openverse HTTP '+response.status);
    const data=await response.json();
-   const found=(data.results||[]).filter(x=>x.url&&x.thumbnail);
+   const found=(data.results||[]).filter(x=>x.url&&x.thumbnail).map(x=>({url:x.url,thumbnail:x.thumbnail,title:x.title||'Imagem de exercício',description:x.description||'',tags:(x.tags||[]).map(tag=>tag.name||tag.title||'').join(' '),creator:x.creator||'Autor não informado',license:x.license||'Licença a consultar',license_url:x.license_url||'',foreign_landing_url:x.foreign_landing_url||x.url})).filter(isRelevant);
    if(found.length)return found;
   }catch(error){lastError=error;}
  }
